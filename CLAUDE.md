@@ -57,3 +57,11 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Use the `providedIn: 'root'` option for singleton services
 - Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+)
 - Use the `inject()` function instead of constructor injection
+
+## Registro de interações (logs)
+
+- Ao final de TODA solicitação atendida neste projeto, crie um log em `logs/` seguindo o padrão de `logs/README.md` e o modelo `logs/_MODELO.md`.
+- Nome do arquivo: `logs/AAAA-MM-DD_NNN_descricao-curta.md` (NNN = próximo sequencial global).
+- Transcreva a solicitação literalmente, registre as ações, arquivos alterados, validação e pendências.
+- Adicione a entrada no índice de `logs/README.md`.
+- Escreva os logs em português e nunca inclua dados sensíveis.

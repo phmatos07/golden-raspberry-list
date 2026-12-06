@@ -38,10 +38,12 @@ This will compile your project and store the build artifacts in the `dist/` dire
 
 ## Running unit tests
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Unit tests run with [Jest](https://jestjs.io/) via [jest-preset-angular](https://thymikee.github.io/jest-preset-angular/):
 
 ```bash
-ng test
+npm test               # run once
+npm run test:watch     # watch mode
+npm run test:coverage  # with coverage report (coverage/)
 ```
 
 ## Running end-to-end tests

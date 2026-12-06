@@ -3,11 +3,13 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    "isolatedModules": true,
     "types": [
-      "vitest/globals"
+      "jest"
     ]
   },
   "include": [
+    "setup-jest.ts",
     "src/**/*.d.ts",
     "src/**/*.spec.ts"
   ]
