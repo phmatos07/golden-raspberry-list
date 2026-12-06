@@ -1,7 +1,7 @@
 # Plano: Golden Raspberry Awards — Dashboard e Lista de Filmes
 
 > **Criado em:** 2026-12-06 · **Origem:** prompt (demanda do usuário + especificação da API levantada em https://challenge.outsera.tech/v3/api-docs) + anexos `planos/anexos/anexo-1-dashboard.png` e `planos/anexos/anexo-2-lista-filmes.png`
-> **Status geral:** 4/14 concluídas
+> **Status geral:** 5/14 concluídas
 
 ## Objetivo
 Entregar uma aplicação Angular com duas views (Dashboard e Lista de filmes), acessíveis por um menu, que consome a API pública `https://challenge.outsera.tech/api/movies` para exibir indicados e vencedores da categoria Pior Filme do Golden Raspberry Awards. A entrega inclui testes unitários (Jest) de todas as funcionalidades e um README com instruções para rodar o projeto.
@@ -179,8 +179,8 @@ O layout das duas views deve seguir estes anexos. Toda tarefa de UI cita o anexo
 | T2  | Layout base e menu de navegação                      | angular-frontend | 🟢 Concluído |
 | T3  | Modelos e camada de API (`FilmesApi`)                | angular-frontend | 🟢 Concluído |
 | T4  | Componentes compartilhados: painel e estado de requisição | angular-frontend | 🟢 Concluído |
-| T5  | Dashboard: grade e painel "anos com múltiplos vencedores" | angular-frontend | 🟡 Em desenvolvimento |
-| T6  | Dashboard: painel "top 3 estúdios"                   | angular-frontend | 🔴 Pendente |
+| T5  | Dashboard: grade e painel "anos com múltiplos vencedores" | angular-frontend | 🟢 Concluído |
+| T6  | Dashboard: painel "top 3 estúdios"                   | angular-frontend | 🟡 Em desenvolvimento |
 | T7  | Dashboard: painel "intervalo entre vitórias de produtores" | angular-frontend | 🔴 Pendente |
 | T8  | Dashboard: painel "vencedores por ano" com busca     | angular-frontend | 🔴 Pendente |
 | T9  | Componente compartilhado de paginação                | angular-frontend | 🔴 Pendente |
@@ -354,7 +354,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Testes: `painel.component.spec.ts` (5, com host de teste) e `estado-requisicao.component.spec.ts` (11: cada estado, as mensagens do `ErroApi`, a genérica, o vazio padrão e o personalizado, e as prioridades). No total, 47 testes passando, com 100% de cobertura em `src/app/shared`. `tsc --noEmit` sem erros. Build sem erros: `styles.css` com 2,28 kB e inicial com 251,28 kB.
 
 ### T5 — Dashboard: grade e painel "anos com múltiplos vencedores"
-- **Status:** 🟡 Em desenvolvimento
+- **Status:** 🟢 Concluído
 - **Responsável:** angular-frontend
 - **Depende de:** T2, T3, T4
 - **Contexto:** Primeira fatia vertical do dashboard. Define a grade 2x2 dos painéis e o padrão painel = componente + serviço provido no componente + `rxResource`, que será repetido em T6–T8. Referência visual: **Anexo 1**, card do canto superior esquerdo ("List years with multiple winners").
@@ -389,11 +389,11 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Conferido em `node_modules`: o resource repassa o `HttpErrorResponse` sem embrulhar (é "error-like"), então a mensagem do `ErroApi` chega ao `EstadoRequisicaoComponent`. Há um teste cobrindo isso.
   - `app.routes.spec.ts` passou a prover `HttpClient` (+ testing), porque `/dashboard` agora renderiza um painel que usa a `FilmesApi`.
   - **Environments (pendência do log 013) verificados:** com a `FilmesApi` em uso, o bundle de desenvolvimento contém `production: false` e o de produção `production: !0`.
-  - **Falha preexistente, para decisão humana:** no commit da T4, o padrão de `mensagemVazio` do `EstadoRequisicaoComponent` passou a ser `'Nenhum dado encontrado'`, mas o spec da T4 ainda espera `'No data found'`. O teste "Deve exibir a mensagem de vazio padrão quando vazio" falha com ou sem a T5. A premissa do plano é ter os textos da interface em inglês. Não foi alterado: decidir entre voltar o texto ou atualizar o spec. O teste do painel da T5 verifica só a classe `estado-requisicao--vazio`.
+  - **Falha preexistente, para decisão humana:** no commit da T4, o padrão de `mensagemVazio` do `EstadoRequisicaoComponent` passou a ser `'Nenhum dado encontrado'`, mas o spec da T4 ainda espera `'No data found'`. O teste "Deve exibir a mensagem de vazio padrão quando vazio" falha com ou sem a T5. A premissa do plano é ter os textos da interface em inglês. Não foi alterado: decidir entre voltar o texto ou atualizar o spec. O teste do painel da T5 verifica só a classe `estado-requisicao--vazio`. **Resolvido pelo usuário** antes do commit da T5: o spec foi ajustado e a suíte passou com 58/58.
   - Testes: serviço (2), componente (7: título e cabeçalho, carregando, 3 linhas, erro genérico, erro com `ErroApi`, vazio) e dashboard (4). Suíte com 58 testes, 57 passando e 1 com a falha preexistente acima; 100% de cobertura em `src/app/features/dashboard`. `tsc` sem erros. Build sem erros: chunk `dashboard-routes` com 5,89 kB e inicial com 264,33 kB.
 
 ### T6 — Dashboard: painel "top 3 estúdios"
-- **Status:** 🔴 Pendente
+- **Status:** 🟡 Em desenvolvimento
 - **Responsável:** angular-frontend
 - **Depende de:** T5
 - **Contexto:** A API `studiosWithWinCount` devolve todos os estúdios; o requisito pede só os três com mais vitórias. A regra (ordenar desc por `winCount` e pegar 3) fica no serviço do painel, como função pura testável. Referência visual: **Anexo 1**, card do canto superior direito ("Top 3 studios with winners": Columbia Pictures 6, Paramount Pictures 6, Warner Bros. 5).
@@ -404,12 +404,26 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   3. Incluir o painel na grade do `DashboardComponent` (posição 2).
   4. Testes: `selecionarTopEstudios` com lista desordenada, com menos de 3 itens, com empate e confirmando que a entrada não é mutada; componente renderiza no máximo 3 linhas na ordem certa; estados de carregando/erro/vazio; dashboard contém `app-top-estudios`.
 - **Critérios de aceite:**
-  - [ ] Card "Top 3 studios with winners" com tabela **Name | Win Count**, como no Anexo 1.
-  - [ ] No máximo 3 estúdios exibidos, em ordem decrescente de vitórias.
-  - [ ] Regra de seleção coberta por testes de função pura.
-  - [ ] `npm test` passa.
+  - [x] Card "Top 3 studios with winners" com tabela **Name | Win Count**, como no Anexo 1. _Estrutura testada; conferência visual pendente._
+  - [x] No máximo 3 estúdios exibidos, em ordem decrescente de vitórias.
+  - [x] Regra de seleção coberta por testes de função pura.
+  - [x] `npm test` passa.
 - **Como validar:** `npm test -- top-estudios`; `npm start`, conferir o painel no `/dashboard`.
-- **Notas de execução:** _(preenchido pelo executor)_
+- **Notas de execução:**
+  - Executado em 2026-12-06 (log 017).
+  - `QUANTIDADE_TOP_ESTUDIOS = 3` em `top-estudios.const.ts`, seguindo a convenção de constantes em arquivo `.const.ts`.
+  - `TopEstudiosService`: `@Service({ autoProvided: false })`, provido no componente.
+    - `selecionarTopEstudios` ordena uma cópia por `winCount` decrescente e aplica `slice(0, 3)`.
+    - O `sort` do JavaScript é estável (ES2019), então empates mantêm a ordem da API.
+    - `estudios = rxResource(...)` aplica a seleção com `map`.
+  - `TopEstudiosComponent`: mesmo padrão do painel da T5 (`app-painel` + `table.tabela` com `caption.sr-only` + `app-estado-requisicao`), com template em `.html` próprio.
+  - Painel incluído na posição 2 da grade do `DashboardComponent`.
+  - Testes:
+    - serviço (7): lista desordenada, empate, menos de 3, lista vazia, não mutação e carga via API;
+    - componente (6): título e cabeçalho, carregando, top 3 em ordem, erro, vazio;
+    - dashboard (+1): `app-top-estudios` na segunda posição.
+  - Resultados: 72/72 testes passando; 100% de cobertura em `src/app/features/dashboard`; `tsc` sem erros; build sem erros (`dashboard-routes` com 7,36 kB; inicial sem alteração, 264,33 kB).
+  - **API atual difere do Anexo 1:** hoje ela retorna Columbia Pictures **7**, Paramount Pictures 6 e Warner Bros. 5. O Anexo 1 mostra Columbia com 6. A ordem é a mesma; o número na tela segue a API.
 
 ### T7 — Dashboard: painel "intervalo entre vitórias de produtores"
 - **Status:** 🔴 Pendente

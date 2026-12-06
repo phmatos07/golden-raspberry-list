@@ -13,7 +13,10 @@ describe(`${DashboardComponent.name}`, () => {
       providers: [
         {
           provide: FilmesApi,
-          useValue: { listarAnosComMultiplosVencedores: jest.fn(() => of([])) },
+          useValue: {
+            listarAnosComMultiplosVencedores: jest.fn(() => of([])),
+            listarEstudiosComVitorias: jest.fn(() => of([])),
+          },
         },
       ],
     }).compileComponents();
@@ -42,5 +45,11 @@ describe(`${DashboardComponent.name}`, () => {
     expect(
       elemento.querySelector('.dashboard__grade > app-anos-multiplos-vencedores'),
     ).not.toBeNull();
+  });
+
+  it('Deve conter o painel de top 3 estúdios na segunda posição da grade', () => {
+    const paineis = Array.from(elemento.querySelectorAll('.dashboard__grade > *'));
+
+    expect(paineis[1]?.tagName.toLowerCase()).toBe('app-top-estudios');
   });
 });
