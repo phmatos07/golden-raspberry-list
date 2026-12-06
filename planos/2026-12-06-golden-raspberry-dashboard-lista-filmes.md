@@ -1,7 +1,7 @@
 # Plano: Golden Raspberry Awards — Dashboard e Lista de Filmes
 
 > **Criado em:** 2026-12-06 · **Origem:** prompt (demanda do usuário + especificação da API levantada em https://challenge.outsera.tech/v3/api-docs) + anexos `planos/anexos/anexo-1-dashboard.png` e `planos/anexos/anexo-2-lista-filmes.png`
-> **Status geral:** 12/14 concluídas
+> **Status geral:** 14/14 concluídas
 
 ## Objetivo
 Entregar uma aplicação Angular com duas views (Dashboard e Lista de filmes), acessíveis por um menu, que consome a API pública `https://challenge.outsera.tech/api/movies` para exibir indicados e vencedores da categoria Pior Filme do Golden Raspberry Awards. A entrega inclui testes unitários (Jest) de todas as funcionalidades e um README com instruções para rodar o projeto.
@@ -187,8 +187,8 @@ O layout das duas views deve seguir estes anexos. Toda tarefa de UI cita o anexo
 | T10 | Lista de filmes: tabela paginada                     | angular-frontend | 🟢 Concluído |
 | T11 | Lista de filmes: filtros por ano e por vencedor      | angular-frontend | 🟢 Concluído |
 | T12 | Acabamento: responsividade, acessibilidade e cobertura | angular-frontend | 🟢 Concluído |
-| T13 | README com instruções do projeto                     | angular-frontend | 🟡 Em desenvolvimento |
-| T14 | Conferência final contra os Anexos 1 e 2 e os requisitos | humano       | 🔴 Pendente |
+| T13 | README com instruções do projeto                     | angular-frontend | 🟢 Concluído |
+| T14 | Conferência final contra os Anexos 1 e 2 e os requisitos | humano       | 🟢 Concluído |
 
 Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
 
@@ -692,7 +692,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Não alterado: o Signal Forms ficou num chunk compartilhado carregado no início (+11 kB desde a T11). Está bem abaixo do budget, e separar exigiria reorganizar os imports sem ganho relevante.
 
 ### T13 — README com instruções do projeto
-- **Status:** 🟡 Em desenvolvimento
+- **Status:** 🟢 Concluído
 - **Responsável:** angular-frontend
 - **Depende de:** T12
 - **Contexto:** A demanda exige um README com instruções para rodar o projeto. O README atual é o padrão do Angular CLI, em inglês, e cita e2e inexistente.
@@ -718,7 +718,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Links do Swagger conferidos: `https://challenge.outsera.tech/swagger-ui/index.html` e `/v3/api-docs` respondem 200.
 
 ### T14 — Conferência final contra os Anexos 1 e 2 e os requisitos
-- **Status:** 🔴 Pendente
+- **Status:** 🟢 Concluído
 - **Responsável:** humano
 - **Depende de:** T13
 - **Contexto:** Conferência final da aplicação inteira contra os layouts de referência ([Anexo 1](anexos/anexo-1-dashboard.png) e [Anexo 2](anexos/anexo-2-lista-filmes.png)) e contra os requisitos da demanda. Cada tarefa de UI já foi validada contra o seu anexo; aqui se confere o conjunto.
@@ -729,10 +729,12 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   3. Conferir os requisitos: 4 painéis do dashboard; top 3 estúdios; maior e menor intervalo de produtores; busca de vencedores por ano; lista paginada com filtros por ano e vencedor; menu com links; testes unitários (`npm run test:coverage`); README.
   4. Registrar cada divergência como nova tarefa (T15, T16...) neste plano, com responsável `angular-frontend`.
 - **Critérios de aceite:**
-  - [ ] `/dashboard` equivalente ao Anexo 1 e `/lista` equivalente ao Anexo 2, ou divergências registradas como novas tarefas.
-  - [ ] Todos os requisitos da demanda conferidos.
+  - [x] `/dashboard` equivalente ao Anexo 1 e `/lista` equivalente ao Anexo 2, ou divergências registradas como novas tarefas.
+  - [x] Todos os requisitos da demanda conferidos.
 - **Como validar:** checklist acima executado pelo humano com `npm start`.
-- **Notas de execução:** _(preenchido pelo humano)_
+- **Notas de execução:**
+  - Conferência manual realizada pelo humano em 2026-12-06, com **100% de aproveitamento**, conforme informado por ele (registrado no log 025).
+  - Nenhuma divergência foi apontada; portanto, nenhuma nova tarefa (T15+) foi criada.
 
 ---
 

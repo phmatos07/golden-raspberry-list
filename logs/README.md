@@ -60,4 +60,5 @@ referenciar um log apenas pelo número (ex.: "ver log 001").
 | 021 | 2026-12-06 | T9: componente compartilhado de paginação      | ✅     | [021](./2026-12-06_021_t9-componente-paginacao.md)      |
 | 022 | 2026-12-06 | T10 e T11: lista paginada com filtros          | ✅     | [022](./2026-12-06_022_t10-t11-lista-filmes.md)         |
 | 023 | 2026-12-06 | T12: acabamento (cobertura, a11y, responsivo)   | ✅     | [023](./2026-12-06_023_t12-acabamento.md)              |
-| 024 | 2026-12-06 | T13: README com instruções do projeto          | ⚠️     | [024](./2026-12-06_024_t13-readme.md)                  |
+| 024 | 2026-12-06 | T13: README com instruções do projeto          | ✅     | [024](./2026-12-06_024_t13-readme.md)                  |
+| 025 | 2026-12-06 | T14: conclusão do plano                        | ✅     | [025](./2026-12-06_025_t14-conclusao-plano.md)         |
