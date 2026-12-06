@@ -4,13 +4,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "isolatedModules": true,
-    "types": [
-      "jest"
-    ]
+    "types": ["jest"]
   },
-  "include": [
-    "setup-jest.ts",
-    "src/**/*.d.ts",
-    "src/**/*.spec.ts"
-  ]
+  "include": ["setup-jest.ts", "src/**/*.d.ts", "src/**/*.spec.ts"]
 }

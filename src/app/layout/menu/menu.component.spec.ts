@@ -47,7 +47,9 @@ describe(`${MenuComponent.name}`, () => {
     const links = consultarLinks();
 
     expect(links.map((link) => link.textContent?.trim())).toEqual(['Dashboard', 'List']);
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(ITENS_MENU.map((item) => item.rota));
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      ITENS_MENU.map((item) => item.rota),
+    );
   });
 
   it('Deve destacar o link Dashboard quando a rota ativa for /dashboard', async () => {

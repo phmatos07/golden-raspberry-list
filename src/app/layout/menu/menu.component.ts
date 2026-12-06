@@ -6,7 +6,7 @@ import { ITENS_MENU } from './menu.const';
   selector: 'app-menu',
   imports: [RouterLink, RouterLinkActive],
   styleUrl: './menu.component.scss',
-  templateUrl: './menu.component.html'
+  templateUrl: './menu.component.html',
 })
 export class MenuComponent {
   readonly itensMenu = ITENS_MENU;

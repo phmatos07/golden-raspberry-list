@@ -1,8 +1,10 @@
 # Editor configuration, see https://editorconfig.org
+# Mantenha alinhado com o .prettierrc (indentação de 2 espaços, LF).
 root = true
 
 [*]
 charset = utf-8
+end_of_line = lf
 indent_style = space
 indent_size = 2
 insert_final_newline = true
