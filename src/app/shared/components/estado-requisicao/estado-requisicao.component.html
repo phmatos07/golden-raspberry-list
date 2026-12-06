@@ -1,7 +1,7 @@
 @if (carregando()) {
-<p class="estado-requisicao estado-requisicao--carregando" role="status">Loading...</p>
+  <p class="estado-requisicao estado-requisicao--carregando" role="status">Loading...</p>
 } @else if (possuiErro()) {
-<p class="estado-requisicao estado-requisicao--erro" role="alert">{{ mensagemErro() }}</p>
+  <p class="estado-requisicao estado-requisicao--erro" role="alert">{{ mensagemErro() }}</p>
 } @else if (vazio()) {
-<p class="estado-requisicao estado-requisicao--vazio">{{ mensagemVazio() }}</p>
+  <p class="estado-requisicao estado-requisicao--vazio">{{ mensagemVazio() }}</p>
 }

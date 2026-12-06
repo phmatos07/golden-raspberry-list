@@ -3,8 +3,10 @@
 }
 
 .lista-filmes {
-  // Quatro colunas de mesma largura, como no Anexo 2.
+  // Quatro colunas de mesma largura, como no Anexo 2. A largura mínima mantém os filtros
+  // utilizáveis em telas estreitas; abaixo dela a tabela rola dentro de `.rolagem-horizontal`.
   &__tabela {
+    min-width: 30rem;
     table-layout: fixed;
   }
 

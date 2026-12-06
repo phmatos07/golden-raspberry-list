@@ -13,8 +13,9 @@
   --cor-tabela-cabecalho-fundo: #e9ecef;
   --cor-tabela-linha-alternada: #f6f7f8;
   --cor-borda: #dee2e6;
-  // Bordas de controles (campos) precisam de contraste >= 3:1 com o fundo (WCAG 1.4.11).
-  --cor-borda-campo: #868e96;
+  // Bordas de controles (campos) precisam de contraste >= 3:1 com o fundo (WCAG 1.4.11): 3,58:1
+  // no card branco e 3,02:1 no cabeçalho cinza da tabela, onde ficam os filtros da lista.
+  --cor-borda-campo: #818890;
   --cor-texto-secundario: #555d64;
   --cor-erro: #b02a37;
   --sombra-card: 0 1px 3px rgba(0, 0, 0, 0.12);
@@ -52,6 +53,13 @@ body {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+// Contêiner que rola na horizontal quando o conteúdo (ex.: uma tabela larga) não cabe na tela.
+// No template, use com tabindex="0", role="region" e um nome acessível, para quem usa teclado
+// conseguir rolar (regra scrollable-region-focusable do AXE).
+.rolagem-horizontal {
+  overflow-x: auto;
 }
 
 // ---------------------------------------------------------------------------

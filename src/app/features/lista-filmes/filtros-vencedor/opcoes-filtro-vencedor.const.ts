@@ -7,4 +7,3 @@ export const OPCOES_FILTRO_VENCEDOR: readonly OpcaoFiltroVencedor[] = [
   { rotulo: 'Yes', valor: FiltroVencedorEnum.SIM },
   { rotulo: 'No', valor: FiltroVencedorEnum.NAO },
 ];
-

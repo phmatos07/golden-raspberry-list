@@ -11,12 +11,12 @@
   </thead>
   <tbody>
     @for (produtor of produtores(); track $index) {
-    <tr class="tabela__linha">
-      <td class="tabela__celula">{{ produtor.producer }}</td>
-      <td class="tabela__celula">{{ produtor.interval }}</td>
-      <td class="tabela__celula">{{ produtor.previousWin }}</td>
-      <td class="tabela__celula">{{ produtor.followingWin }}</td>
-    </tr>
+      <tr class="tabela__linha">
+        <td class="tabela__celula">{{ produtor.producer }}</td>
+        <td class="tabela__celula">{{ produtor.interval }}</td>
+        <td class="tabela__celula">{{ produtor.previousWin }}</td>
+        <td class="tabela__celula">{{ produtor.followingWin }}</td>
+      </tr>
     }
   </tbody>
 </table>

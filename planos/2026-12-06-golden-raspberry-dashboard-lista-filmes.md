@@ -1,7 +1,7 @@
 # Plano: Golden Raspberry Awards — Dashboard e Lista de Filmes
 
 > **Criado em:** 2026-12-06 · **Origem:** prompt (demanda do usuário + especificação da API levantada em https://challenge.outsera.tech/v3/api-docs) + anexos `planos/anexos/anexo-1-dashboard.png` e `planos/anexos/anexo-2-lista-filmes.png`
-> **Status geral:** 9/14 concluídas
+> **Status geral:** 11/14 concluídas
 
 ## Objetivo
 Entregar uma aplicação Angular com duas views (Dashboard e Lista de filmes), acessíveis por um menu, que consome a API pública `https://challenge.outsera.tech/api/movies` para exibir indicados e vencedores da categoria Pior Filme do Golden Raspberry Awards. A entrega inclui testes unitários (Jest) de todas as funcionalidades e um README com instruções para rodar o projeto.
@@ -184,9 +184,9 @@ O layout das duas views deve seguir estes anexos. Toda tarefa de UI cita o anexo
 | T7  | Dashboard: painel "intervalo entre vitórias de produtores" | angular-frontend | 🟢 Concluído |
 | T8  | Dashboard: painel "vencedores por ano" com busca     | angular-frontend | 🟢 Concluído |
 | T9  | Componente compartilhado de paginação                | angular-frontend | 🟢 Concluído |
-| T10 | Lista de filmes: tabela paginada                     | angular-frontend | 🟡 Em desenvolvimento |
-| T11 | Lista de filmes: filtros por ano e por vencedor      | angular-frontend | 🟡 Em desenvolvimento |
-| T12 | Acabamento: responsividade, acessibilidade e cobertura | angular-frontend | 🔴 Pendente |
+| T10 | Lista de filmes: tabela paginada                     | angular-frontend | 🟢 Concluído |
+| T11 | Lista de filmes: filtros por ano e por vencedor      | angular-frontend | 🟢 Concluído |
+| T12 | Acabamento: responsividade, acessibilidade e cobertura | angular-frontend | 🟡 Em desenvolvimento |
 | T13 | README com instruções do projeto                     | angular-frontend | 🔴 Pendente |
 | T14 | Conferência final contra os Anexos 1 e 2 e os requisitos | humano       | 🔴 Pendente |
 
@@ -563,7 +563,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Resultados: suíte com 126/126 testes; 100% de cobertura no componente; `tsc` (app e spec) e build sem erros. O componente ainda não está em uso, então não entra no bundle até a T10.
 
 ### T10 — Lista de filmes: tabela paginada
-- **Status:** 🟡 Em desenvolvimento
+- **Status:** 🟢 Concluído
 - **Responsável:** angular-frontend
 - **Depende de:** T3, T4, T9
 - **Contexto:** Substitui a página provisória de `/lista` pela listagem real, paginada no servidor com 15 itens por página. Os filtros entram na T11, então o estado já deve prever `year` e `winner`, e o `<thead>` já deve ter a estrutura de duas linhas que vai receber os filtros. Referência visual: **Anexo 2**.
@@ -599,7 +599,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Testes: serviço (filtro inicial, total de páginas, `irParaPagina`, página mantida durante a carga e limpa no erro) e componente (h1 único, cabeçalho de 2 linhas com `rowspan`, primeira requisição `page=0&size=15`, carregando, 15 linhas com Yes/No, paginação logo após a tabela, página 2 → `page=1` mantendo as linhas até a resposta, erro, vazio sem paginação).
 
 ### T11 — Lista de filmes: filtros por ano e por vencedor
-- **Status:** 🟡 Em desenvolvimento
+- **Status:** 🟢 Concluído
 - **Responsável:** angular-frontend
 - **Depende de:** T10
 - **Contexto:** A demanda exige dois filtros na lista: por ano e por vencedor. A API aceita `year` e `winner` opcionais em `/movies`. Ao mudar filtro, a paginação volta para a primeira página. Referência visual: **Anexo 2**. Os filtros ficam **dentro do cabeçalho da tabela**, na segunda linha do `<thead>` criada na T10: sob "Year", um input de largura total com placeholder "Filter by year"; sob "Winner?", um select de largura total com valor padrão "Yes/No".
@@ -645,7 +645,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Resultados (T10 + T11): suíte com 169/169 testes; 100% de cobertura em `src/app/features/lista-filmes`; `tsc` (app e spec) e build sem erros. Chunks: `lista-filmes-routes` com 10,52 kB e `dashboard-routes` com 11,24 kB; inicial com 286,85 kB. O Signal Forms, agora usado nas duas rotas, saiu dos chunks lazy e foi para um chunk compartilhado carregado no início (+11 kB no inicial).
 
 ### T12 — Acabamento: responsividade, acessibilidade e cobertura
-- **Status:** 🔴 Pendente
+- **Status:** 🟡 Em desenvolvimento
 - **Responsável:** angular-frontend
 - **Depende de:** T2, T6, T7, T8, T11
 - **Contexto:** Com todas as funcionalidades prontas, falta garantir a qualidade transversal: acessibilidade (AXE/WCAG AA), responsividade, budgets de build e a cobertura de testes exigida ("testes unitários de todas as funcionalidades").
@@ -658,12 +658,38 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   5. Rodar `npm run build` e garantir que nenhum budget é excedido (inclusive `anyComponentStyle`).
   6. Remover código morto, `console.log` e imports sem uso.
 - **Critérios de aceite:**
-  - [ ] `npm run test:coverage` passa com o limite de 80% configurado.
-  - [ ] Nenhuma violação AXE nas duas views (resultado registrado nas notas).
-  - [ ] Layout utilizável em 375, 768 e 1280 px.
-  - [ ] `npm run build` sem erros nem avisos de budget.
+  - [x] `npm run test:coverage` passa com o limite de 80% configurado.
+  - [x] Nenhuma violação AXE nas duas views (resultado registrado nas notas). _AXE rodado via Jest/jsdom; a verificação no navegador fica para a T14._
+  - [x] Layout utilizável em 375, 768 e 1280 px. _Conferido por cálculo das larguras; a conferência visual no DevTools fica para o humano._
+  - [x] `npm run build` sem erros nem avisos de budget.
 - **Como validar:** `npm run test:coverage` (ver resumo e `coverage/lcov-report/index.html`); `npm run build`; `npm start` + AXE/Lighthouse nas duas views; DevTools em modo responsivo.
-- **Notas de execução:** _(preenchido pelo executor)_
+- **Notas de execução:**
+  - Executado em 2026-12-06 (log 023).
+  - **Cobertura:**
+    - `coverageThreshold` global de 80% (statements, branches, functions, lines) em `jest.config.js`.
+    - `src/app/model/**` excluído da cobertura: são só classes de contrato da API, com campos e sem lógica, usadas como tipo (0% de statements sem significado).
+    - `*.routes.ts` e `*.const.ts` não precisaram ser excluídos (já com 100%).
+    - Resultado: 100% em statements, branches, functions e lines; 174 testes. Nenhum teste extra foi necessário para o limite.
+  - **AXE:**
+    - Sem navegador no ambiente de execução. Foi adicionado o `axe-core` (^4.14.1) como devDependency, e criado o `src/app/acessibilidade.spec.ts`. Ele renderiza o `App` completo (skip link, cabeçalho, menu e conteúdo) com as rotas reais e respostas de exemplo da API, e roda o AXE com as tags `wcag2a/aa`, `wcag21a/aa`, `wcag22aa` e `best-practice`.
+    - Cenários: `/dashboard`; `/dashboard` com busca realizada e com erro de validação; `/lista`; `/lista` com erro de validação no filtro por ano. Resultado: **0 violações** nos 4.
+    - O teste foi validado removendo um `aria-label` de propósito (o AXE acusou `button-name`).
+    - Limitação: o jsdom não calcula cores nem layout, então a regra `color-contrast` fica desligada nesse teste. O contraste foi calculado à parte, abaixo. Recomenda-se rodar o AXE/Lighthouse no navegador na T14.
+  - **Contraste (WCAG AA):** texto 15,43:1; cabeçalho do app 11,51:1; menu 6,02:1 (ativo 5,22:1); texto no cabeçalho da tabela 13,01:1; botão e página atual 5,80:1; erro 6,50:1; texto secundário 6,70:1; paginação 5,65:1.
+    - **Ajuste:** a borda dos campos (`--cor-borda-campo`) tinha 2,80:1 sobre o cabeçalho cinza da tabela, onde ficam os filtros da lista (mínimo 3:1, WCAG 1.4.11). Foi escurecida o mínimo necessário: `#868e96` → `#818890` (3,02:1 no cabeçalho e 3,58:1 no branco). O azul do anexo (`#0062cc`) já passava.
+  - **Revisão manual:** um `h1` por view (oculto no dashboard), `h2` por painel e `h3` nos grupos Maximum/Minimum; todas as tabelas com `<caption>` (ou `aria-labelledby` nas de produtores) e `th scope="col"`; nomes acessíveis em campos, select e botões de ícone; `aria-current` no menu e na paginação; foco visível global (`:focus-visible`).
+  - **Responsividade:**
+    - Nova utilidade global `.rolagem-horizontal` (`overflow-x: auto`) em `styles.scss`.
+    - A tabela da lista fica dentro dela, com `tabindex="0"`, `role="region"` e `aria-label="Movies table"` (regra `scrollable-region-focusable`). A tabela tem `min-width: 30rem`; a paginação fica fora da área de rolagem, sempre visível.
+    - Larguras calculadas para o conteúdo (descontando menu, paddings e card):
+      - 375 px: ~303 px. A lista rola na horizontal; os painéis do dashboard ficam em 1 coluna e as tabelas cabem com quebra de texto.
+      - 768 px: ~490 px. A lista cabe sem rolar; o dashboard fica em 1 coluna.
+      - 1280 px: dashboard em 2 colunas com ~470 px por card; a lista ocupa a largura toda.
+    - Conferência visual no DevTools fica para o humano.
+  - **Build:** sem erros nem avisos de budget. Inicial com 286,89 kB (77,8 kB transferidos), abaixo do aviso de 500 kB; nenhum estilo de componente perto do limite de 4 kB.
+  - **Limpeza:** `tsc --noUnusedLocals --noUnusedParameters` (app e spec) sem ocorrências; nenhum `console.log` (só o `console.error` padrão do `main.ts`, que trata erro de bootstrap).
+    - `npm run format` aplicado nos 6 arquivos que estavam fora do padrão (mudanças só de indentação e quebra de linha final): `anos-multiplos-vencedores`, `tabela-intervalo-produtores`, `estado-requisicao`, `painel`, `filtro-ano` (HTML) e `opcoes-filtro-vencedor.const.ts`. `format:check` agora passa no projeto inteiro.
+  - Não alterado: o Signal Forms ficou num chunk compartilhado carregado no início (+11 kB desde a T11). Está bem abaixo do budget, e separar exigiria reorganizar os imports sem ganho relevante.
 
 ### T13 — README com instruções do projeto
 - **Status:** 🔴 Pendente

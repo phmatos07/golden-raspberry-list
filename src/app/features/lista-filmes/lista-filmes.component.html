@@ -1,43 +1,54 @@
 <section class="painel" aria-labelledby="lista-filmes-titulo">
   <h1 class="painel__titulo" id="lista-filmes-titulo">List movies</h1>
 
-  <table class="tabela lista-filmes__tabela">
-    <caption class="sr-only">Golden Raspberry Awards nominated movies</caption>
-    <thead>
-      <tr>
-        <th class="tabela__cabecalho tabela__cabecalho--centralizado" scope="col" rowspan="2">
-          ID
-        </th>
-        <th class="tabela__cabecalho tabela__cabecalho--centralizado" scope="col">Year</th>
-        <th class="tabela__cabecalho tabela__cabecalho--centralizado" scope="col" rowspan="2">
-          Title
-        </th>
-        <th class="tabela__cabecalho tabela__cabecalho--centralizado" scope="col">Winner?</th>
-      </tr>
-      <tr>
-        <td class="tabela__cabecalho lista-filmes__celula-filtro">
-          <app-filtro-ano (anoAlteradoEmitter)="listaFilmesService.filtrarPorAno($event)" />
-        </td>
-        <td class="tabela__cabecalho lista-filmes__celula-filtro">
-          <app-filtro-vencedor (vencedorAlteradoEmitter)="listaFilmesService.filtrarPorVencedor($event)" />
-        </td>
-      </tr>
-    </thead>
-    <tbody>
-      @for (filme of linhas(); track filme.id) {
-      <tr class="tabela__linha">
-        <td class="tabela__celula">{{ filme.id }}</td>
-        <td class="tabela__celula">{{ filme.year }}</td>
-        <td class="tabela__celula">{{ filme.title }}</td>
-        <td class="tabela__celula">{{ filme.winner ? 'Yes' : 'No' }}</td>
-      </tr>
-      }
-    </tbody>
-  </table>
+  <div class="rolagem-horizontal" tabindex="0" role="region" aria-label="Movies table">
+    <table class="tabela lista-filmes__tabela">
+      <caption class="sr-only">Golden Raspberry Awards nominated movies</caption>
+      <thead>
+        <tr>
+          <th class="tabela__cabecalho tabela__cabecalho--centralizado" scope="col" rowspan="2">
+            ID
+          </th>
+          <th class="tabela__cabecalho tabela__cabecalho--centralizado" scope="col">Year</th>
+          <th class="tabela__cabecalho tabela__cabecalho--centralizado" scope="col" rowspan="2">
+            Title
+          </th>
+          <th class="tabela__cabecalho tabela__cabecalho--centralizado" scope="col">Winner?</th>
+        </tr>
+        <tr>
+          <td class="tabela__cabecalho lista-filmes__celula-filtro">
+            <app-filtro-ano (anoAlteradoEmitter)="listaFilmesService.filtrarPorAno($event)" />
+          </td>
+          <td class="tabela__cabecalho lista-filmes__celula-filtro">
+            <app-filtro-vencedor
+              (vencedorAlteradoEmitter)="listaFilmesService.filtrarPorVencedor($event)"
+            />
+          </td>
+        </tr>
+      </thead>
+      <tbody>
+        @for (filme of linhas(); track filme.id) {
+          <tr class="tabela__linha">
+            <td class="tabela__celula">{{ filme.id }}</td>
+            <td class="tabela__celula">{{ filme.year }}</td>
+            <td class="tabela__celula">{{ filme.title }}</td>
+            <td class="tabela__celula">{{ filme.winner ? 'Yes' : 'No' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 
-  <app-paginacao [paginaAtual]="listaFilmesService.pagina()" [totalPaginas]="listaFilmesService.totalPaginas()"
-    (paginaAlteradaEmitter)="listaFilmesService.irParaPagina($event)" />
+  <app-paginacao
+    [paginaAtual]="listaFilmesService.pagina()"
+    [totalPaginas]="listaFilmesService.totalPaginas()"
+    (paginaAlteradaEmitter)="listaFilmesService.irParaPagina($event)"
+  />
 
-  <app-estado-requisicao [carregando]="filmes.isLoading()" [erro]="filmes.error()" [vazio]="vazio()"
-    mensagemVazio="No movies found" />
+  <app-estado-requisicao
+    [carregando]="filmes.isLoading()"
+    [erro]="filmes.error()"
+    [vazio]="vazio()"
+    mensagemVazio="No movies found"
+  />
 </section>

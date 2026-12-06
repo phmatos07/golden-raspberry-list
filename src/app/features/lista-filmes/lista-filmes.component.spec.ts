@@ -122,6 +122,16 @@ describe(`${ListaFilmesComponent.name}`, () => {
       await responder(criarPagina(criarFilmes(15)));
     });
 
+    it('Deve envolver a tabela numa região rolável acessível por teclado', async () => {
+      const rolagem = elemento().querySelector('.rolagem-horizontal');
+
+      expect(rolagem?.querySelector(':scope > table')).not.toBeNull();
+      expect(rolagem?.getAttribute('tabindex')).toBe('0');
+      expect(rolagem?.getAttribute('role')).toBe('region');
+      expect(rolagem?.getAttribute('aria-label')).toBe('Movies table');
+      await responder(criarPagina(criarFilmes(15)));
+    });
+
     it('Primeira requisição deve pedir page=0 e size=15, sem year nem winner', async () => {
       const requisicao = requisicaoPendente();
 
@@ -149,7 +159,10 @@ describe(`${ListaFilmesComponent.name}`, () => {
 
       const paginacao = elemento().querySelector('app-paginacao');
 
-      expect(paginacao?.previousElementSibling?.tagName.toLowerCase()).toBe('table');
+      const rolagem = paginacao?.previousElementSibling;
+
+      expect(rolagem?.classList).toContain('rolagem-horizontal');
+      expect(rolagem?.querySelector(':scope > table')).not.toBeNull();
       expect(paginacao?.querySelector('[aria-current="page"]')?.textContent?.trim()).toBe('1');
     });
 
