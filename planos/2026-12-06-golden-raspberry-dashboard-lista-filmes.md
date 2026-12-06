@@ -1,0 +1,527 @@
+# Plano: Golden Raspberry Awards — Dashboard e Lista de Filmes
+
+> **Criado em:** 2026-12-06 · **Origem:** prompt (demanda do usuário + especificação da API levantada em https://challenge.outsera.tech/v3/api-docs) + anexos `planos/anexos/anexo-1-dashboard.png` e `planos/anexos/anexo-2-lista-filmes.png`
+> **Status geral:** 0/14 concluídas
+
+## Objetivo
+Entregar uma aplicação Angular com duas views (Dashboard e Lista de filmes), acessíveis por um menu, que consome a API pública `https://challenge.outsera.tech/api/movies` para exibir indicados e vencedores da categoria Pior Filme do Golden Raspberry Awards. A entrega inclui testes unitários (Jest) de todas as funcionalidades e um README com instruções para rodar o projeto.
+
+## Escopo
+- **Inclui:**
+  - Layout base com cabeçalho e menu com links para **Dashboard** e **Lista**.
+  - Roteamento com lazy loading das duas views.
+  - Camada de acesso à API (modelos tipados + serviço HTTP) para os endpoints usados.
+  - Dashboard com 4 painéis:
+    1. Anos com mais de um vencedor (tabela).
+    2. Top 3 estúdios com mais vitórias (tabela).
+    3. Produtores com maior e menor intervalo entre vitórias (duas tabelas).
+    4. Vencedores de um ano informado em campo de busca (tabela).
+  - Lista de filmes paginada (paginação no servidor) com filtros por ano e por vencedor.
+  - Estados de carregamento, erro e vazio em todas as tabelas.
+  - Testes unitários Jest de componentes, serviços e da camada de API.
+  - README atualizado com instruções de instalação, execução, testes e build.
+- **Não inclui:**
+  - Endpoint `GET /api/movies/{id}` (não há tela de detalhe na demanda).
+  - Testes end-to-end.
+  - Sincronização de filtros/página com a URL (query params).
+  - Internacionalização (i18n), autenticação, deploy e CI.
+  - Troca do framework de testes (Jest já configurado) ou adoção de biblioteca de UI.
+
+## Anexos (layouts de referência)
+
+O layout das duas views deve seguir estes anexos. Toda tarefa de UI cita o anexo que lhe diz respeito.
+
+### Anexo 1 — Dashboard
+![Anexo 1 — Dashboard](anexos/anexo-1-dashboard.png)
+
+- **Cabeçalho:** barra escura no topo, largura total, com o texto **"Frontend Angular Test"** em branco.
+- **Menu lateral** à esquerda, fundo cinza-claro, ocupando a altura da tela: links em texto simples **"Dashboard"** e **"List"**, um embaixo do outro; o link ativo fica em azul e o inativo em cinza.
+- **Conteúdo:** sem título visível; grade 2x2 de cards brancos com sombra leve; cada card tem título em negrito:
+  1. **"List years with multiple winners"**: tabela **Year | Win Count** (1986/2, 1990/2, 2015/2).
+  2. **"Top 3 studios with winners"**: tabela **Name | Win Count** (Columbia Pictures 6, Paramount Pictures 6, Warner Bros. 5).
+  3. **"Producers with longest and shortest interval between wins"**: subtítulo **"Maximum"** + tabela **Producer | Interval | Previous Year | Following Year** (Matthew Vaughn, 13, 2002, 2015); subtítulo **"Minimum"** + mesma tabela (Joel Silver, 1, 1990, 1991).
+  4. **"List movie winners by year"**: campo numérico de largura total com placeholder **"Search by year"** e, à direita, botão azul quadrado com ícone de lupa; abaixo, tabela **Id | Year | Title**, que aparece só com o cabeçalho até a busca.
+- **Tabelas:** cabeçalho com fundo cinza-claro e texto em negrito, bordas finas cinza, fonte pequena.
+
+### Anexo 2 — Lista de filmes
+![Anexo 2 — Lista de filmes](anexos/anexo-2-lista-filmes.png)
+
+- Mesmo cabeçalho e menu lateral, agora com **"List"** ativo em azul.
+- Título **"List movies"** em negrito, acima de um card branco com a tabela.
+- Tabela com colunas **ID | Year | Title | Winner?**, com cabeçalhos centralizados. **Os filtros ficam dentro do cabeçalho da tabela:** abaixo de "Year", um input com placeholder **"Filter by year"**; abaixo de "Winner?", um select cujo valor padrão é **"Yes/No"** (opções: Yes/No = todos, Yes, No). ID e Title ocupam a altura das duas linhas do cabeçalho.
+- **15 linhas por página**, zebradas; a coluna Winner? mostra **"Yes"/"No"**.
+- **Paginação** no rodapé da tabela (faixa cinza-clara), centralizada: primeira (⏮), anterior (◀), números em janela de 5 (1 2 3 4 5, página atual com fundo azul e texto branco), próxima (▶) e última (⏭).
+
+## Requisitos
+- **Funcionais (MVP):**
+  - Menu com links para Dashboard e Lista, indicando a view ativa.
+  - Dashboard com os 4 painéis descritos acima, cada um carregando seus dados de forma independente.
+  - Busca de vencedores por ano com validação do campo (ano inteiro com 4 dígitos).
+  - Lista de filmes com colunas ID, Year, Title e Winner?; paginação; filtro por ano e filtro por vencedor (Yes/No, Yes, No) no cabeçalho da tabela (Anexo 2).
+  - Ao alterar qualquer filtro, a lista volta para a primeira página.
+- **Funcionais (futuro):**
+  - Persistir filtros e página na URL; tela de detalhe do filme (`/api/movies/{id}`).
+- **Não funcionais:**
+  - Acessibilidade WCAG AA e AXE (tabelas com `<caption>`/`<th scope>`, `aria-current` no menu e na paginação, foco visível, contraste) — exigência do `CLAUDE.md`.
+  - Layout responsivo (desktop e mobile).
+  - Bundle dentro dos budgets do `angular.json` (initial < 500 kB warning; estilo por componente < 4 kB warning).
+  - Cobertura de testes mínima de 80% (statements/branches/functions/lines) em `src/app/**`.
+  - Falha de um painel não derruba os outros.
+
+## Arquitetura proposta
+- **Stack (já existente, mantida):**
+  - Angular 22.3 standalone, zoneless, OnPush por padrão — base do projeto.
+  - SCSS próprio, sem biblioteca de UI — escopo visual pequeno (tabelas, cards, menu, paginação), evita dependência e peso de bundle.
+  - `HttpClient` (`provideHttpClient(withFetch())`) + `rxResource` (`@angular/core/rxjs-interop`) para expor dados como signals — padrão de signals do `CLAUDE.md`, mantendo a camada de API em Observables, fáceis de testar com `HttpTestingController`.
+  - Signal Forms (`@angular/forms/signals`, diretiva `FormField`/`[formField]`) para os campos de busca e filtros — preferência do `CLAUDE.md`; fallback para Reactive Forms se surgir bloqueio (registrar nas notas).
+  - Jest 30 + jest-preset-angular 17 (zoneless) — já configurado.
+- **Visão geral:**
+
+  ```mermaid
+  flowchart LR
+    App[App - shell] --> Menu[layout/menu]
+    App --> Router((router-outlet))
+    Router -->|/dashboard lazy| Dash[DashboardComponent]
+    Router -->|/lista lazy| Lista[ListaFilmesComponent]
+    Dash --> P1[AnosMultiplosVencedores]
+    Dash --> P2[TopEstudios]
+    Dash --> P3[IntervaloProdutores]
+    Dash --> P4[VencedoresPorAno]
+    Lista --> LS[ListaFilmesService]
+    Lista --> Filtros[FiltroAno + FiltroVencedor]
+    Lista --> Pag[shared/PaginacaoComponent]
+    P1 & P2 & P3 & P4 & LS --> Api[api/FilmesApi]
+    Api -->|HttpClient| Ext[(challenge.outsera.tech)]
+  ```
+
+  - `FilmesApi` é o único ponto que conhece URLs e formato da API (Adapter entre a API externa e o app).
+  - Cada painel/view tem um serviço próprio, provido no nível do componente (`providers: [...]`), que chama `FilmesApi`, aplica transformações puras (ex.: top 3 estúdios) e expõe um `rxResource`.
+  - Componentes de apresentação compartilhados (`PainelComponent`, `EstadoRequisicaoComponent`, `PaginacaoComponent`) ficam em `shared/`.
+- **Estrutura de pastas (alvo):**
+  ```
+  src/app/
+  ├── api/                                   # acesso HTTP compartilhado entre features
+  │   ├── api-base-url.token.ts              # InjectionToken API_BASE_URL (default https://challenge.outsera.tech/api)
+  │   └── filmes.api.ts (+ .spec.ts)         # FilmesApi: todos os GET usados
+  ├── model/                                 # modelos usados por mais de uma feature
+  │   ├── filme.ts                           # Filme (MovieResponse)
+  │   ├── pagina.ts                          # Pagina<T> (PageMovieResponse)
+  │   ├── erro-api.ts                        # ErroApi (ApiErrorResponse)
+  │   └── ...                                # demais respostas (ver T3)
+  ├── layout/
+  │   └── menu/menu.component.ts (+ spec)    # navegação Dashboard / Lista
+  ├── shared/components/
+  │   ├── painel/                            # card com título + conteúdo projetado
+  │   ├── estado-requisicao/                 # carregando / erro / vazio
+  │   └── paginacao/                         # controles de paginação
+  ├── features/
+  │   ├── dashboard/
+  │   │   ├── dashboard.component.ts         # grade 2x2 com os painéis
+  │   │   ├── dashboard.routes.ts
+  │   │   └── paineis/
+  │   │       ├── anos-multiplos-vencedores/ # component + service + specs
+  │   │       ├── top-estudios/
+  │   │       ├── intervalo-produtores/
+  │   │       └── vencedores-por-ano/
+  │   └── lista-filmes/
+  │       ├── lista-filmes.component.ts
+  │       ├── lista-filmes.service.ts
+  │       ├── lista-filmes.routes.ts
+  │       ├── filtro-vencedor.enum.ts
+  │       └── filtros-filmes/                # filtro-ano + filtro-vencedor (no thead da tabela)
+  ├── app.ts / app.html / app.scss           # shell: cabeçalho + menu + router-outlet
+  ├── app.config.ts
+  └── app.routes.ts
+  ```
+- **Convenções:**
+  - Seguir as skills `conventions-front-end`, `solid` e `design-patterns`: nomes de negócio em português; classes com sufixo (`DashboardComponent`, `ListaFilmesService`); arquivos `*.component.ts`, `*.service.ts`, `*.api.ts`, `*.enum.ts`, `*.const.ts`; ordenação de membros da classe conforme a skill.
+  - Componentes: `input()`/`output()`, `computed()`, controle de fluxo nativo (`@if`, `@for`), sem `standalone: true` e sem `changeDetection` explícito, sem `CommonModule`/`ngClass`/`ngStyle`; `inject()` no lugar de injeção por construtor.
+  - Testes: descrições em português, `describe(\`${Classe.name}\`)`; HTTP testado com `provideHttpClient()` + `provideHttpClientTesting()` + `HttpTestingController`; componentes usam `await fixture.whenStable()` (zoneless).
+  - Commits: Conventional Commits (`feat:`, `test:`, `docs:`, `chore:`), um commit por tarefa, feito apenas quando o humano pedir.
+- **Modelo de dados (front):**
+  - `Filme { id, year, title, studios: string[], producers: string[], winner }` — mantém os nomes de campo da API para evitar mapeamento desnecessário.
+  - `Pagina<T> { content: T[], totalElements, totalPages, size, number, numberOfElements, first, last, empty }`.
+  - `AnoComVencedores { year, winnerCount }` / `RespostaAnosMultiplosVencedores { years }`.
+  - `EstudioComVitorias { name, winCount }` / `RespostaEstudiosVitorias { studios }`.
+  - `ProdutorComIntervalo { producer, interval, previousWin, followingWin }` / `RespostaIntervaloProdutores { min, max }`.
+  - `ErroApi { status, timestamp, message }`.
+  - `FiltroFilmes { page, size, year?, winner? }` (modelagem interna, `interface`).
+
+## Premissas e decisões
+- **Layout:** segue os Anexos 1 e 2 (seção "Anexos"). Em telas menores que 768 px, o menu lateral passa a ficar horizontal acima do conteúdo, e a grade do dashboard passa a ter 1 coluna abaixo de 992 px. Os anexos não mostram essa adaptação; ela é uma decisão do plano.
+- **Textos da interface em inglês**, exatamente como nos anexos ("Frontend Angular Test", "Dashboard", "List", "List years with multiple winners", "Top 3 studios with winners", "Producers with longest and shortest interval between wins", "Maximum", "Minimum", "List movie winners by year", "Search by year", "List movies", "Filter by year", "Winner?", "Yes/No", "Yes", "No"). Os nomes no código seguem a convenção (português).
+- **Acessibilidade sem mudar o visual:** os anexos não mostram rótulos visíveis nos campos nem título na página do dashboard. Por isso: `<h1>Dashboard</h1>` visualmente oculto (classe `.sr-only`); campos com `<label>` oculto (`.sr-only`) ou `aria-label`; botão de lupa com `aria-label="Search"`.
+- **Sem biblioteca de UI:** SCSS próprio com variáveis CSS globais em `src/styles.scss`.
+- **Modelos de resposta da API como `class`** com campos declarados (`campo!: tipo`), conforme a skill `conventions-front-end` ("APIs: use class"); modelagens internas como `interface`.
+- **URL base** via `InjectionToken` `API_BASE_URL` com valor padrão `https://challenge.outsera.tech/api` (sem arquivos de environment, que o projeto não tem).
+- **Paginação no servidor**, com `page` começando em 0 na API e exibida a partir de 1 na UI. **Tamanho de página: 15.**
+- **Filtro por ano** na lista aplica com debounce de 400 ms e só quando o valor está vazio ou é um ano válido de 4 dígitos; **filtro por vencedor** é um `<select>` com Todos (sem parâmetro), Sim (`winner=true`) e Não (`winner=false`). Alterar qualquer filtro volta para a página 0.
+- **Busca de vencedores por ano** (painel 4) só dispara ao clicar no botão de busca ou pressionar Enter, com ano válido (inteiro de 1900 a 2100). Resultado vazio mostra "No winners found for <ano>".
+- **Top 3 estúdios:** ordenação decrescente por `winCount` e `slice(0, 3)` no cliente, mesmo que a API já devolva ordenado; empate mantém a ordem da API.
+- **Produtores:** a API pode retornar mais de um produtor em `min` e em `max`; todos são exibidos.
+- `rxResource` e Signal Forms estão disponíveis na versão instalada (`@angular/core` 22.3.2), conferido em `node_modules`.
+- O `App` existente (`src/app/app.ts`, sem sufixo `Component`) é mantido com esse nome por ser o bootstrap gerado pelo CLI; componentes novos seguem a convenção com sufixo.
+- Cada execução de tarefa gera um log em `logs/` conforme o `CLAUDE.md` (fora do escopo do conteúdo das tarefas, mas obrigatório no protocolo).
+
+## Riscos e pontos de atenção
+- **Filtros dentro do `<thead>` (Anexo 2):** inputs no cabeçalho da tabela exigem cuidado de acessibilidade (rótulos próprios, sem confundir com os `<th>` de coluna). Usar duas linhas no `<thead>` (títulos + filtros) ou `rowspan` em ID/Title, e conferir a estrutura no AXE na T12.
+- **CORS da API pública:** se o navegador bloquear chamadas a `challenge.outsera.tech` a partir de `localhost:4200`, será preciso um `proxy.conf.json` no `ng serve` e trocar o `API_BASE_URL` para `/api`. A T3 inclui essa verificação; se o bloqueio ocorrer, registrar nas notas e abrir ajuste antes da T5.
+- **Disponibilidade da API externa:** instabilidade afeta só a execução manual; os testes unitários usam `HttpTestingController` e não dependem da rede.
+- **APIs novas do Angular 22** (Signal Forms, `rxResource`): nomes de opções podem diferir da documentação antiga (ex.: `params`/`stream` no `rxResource`; diretiva `[formField]`). O executor deve conferir os tipos em `node_modules` e, se travar, usar Reactive Forms e registrar o desvio.
+- **Budget de estilo por componente (4 kB warning / 8 kB erro):** manter estilos de tabela, botões e cards em `src/styles.scss` e não repetir em cada componente.
+- **Testes zoneless com resources:** é preciso aguardar `fixture.whenStable()` após `httpTesting.expectOne(...).flush(...)`; testes sem isso ficam instáveis.
+
+## Quadro de status
+
+| #   | Tarefa                                               | Responsável      | Status       |
+|-----|------------------------------------------------------|------------------|--------------|
+| T1  | Limpar o shell e configurar providers e rotas lazy   | angular-frontend | 🟡 Em desenvolvimento |
+| T2  | Layout base e menu de navegação                      | angular-frontend | 🔴 Pendente |
+| T3  | Modelos e camada de API (`FilmesApi`)                | angular-frontend | 🔴 Pendente |
+| T4  | Componentes compartilhados: painel e estado de requisição | angular-frontend | 🔴 Pendente |
+| T5  | Dashboard: grade e painel "anos com múltiplos vencedores" | angular-frontend | 🔴 Pendente |
+| T6  | Dashboard: painel "top 3 estúdios"                   | angular-frontend | 🔴 Pendente |
+| T7  | Dashboard: painel "intervalo entre vitórias de produtores" | angular-frontend | 🔴 Pendente |
+| T8  | Dashboard: painel "vencedores por ano" com busca     | angular-frontend | 🔴 Pendente |
+| T9  | Componente compartilhado de paginação                | angular-frontend | 🔴 Pendente |
+| T10 | Lista de filmes: tabela paginada                     | angular-frontend | 🔴 Pendente |
+| T11 | Lista de filmes: filtros por ano e por vencedor      | angular-frontend | 🔴 Pendente |
+| T12 | Acabamento: responsividade, acessibilidade e cobertura | angular-frontend | 🔴 Pendente |
+| T13 | README com instruções do projeto                     | angular-frontend | 🔴 Pendente |
+| T14 | Conferência final contra os Anexos 1 e 2 e os requisitos | humano       | 🔴 Pendente |
+
+Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
+
+---
+
+## Tarefas
+
+### T1 — Limpar o shell e configurar providers e rotas lazy
+- **Status:** 🟡 Em desenvolvimento
+- **Responsável:** angular-frontend
+- **Depende de:** —
+- **Contexto:** O projeto ainda tem o template de boas-vindas do Angular CLI e rotas vazias. Esta tarefa deixa a base pronta: HTTP disponível, rotas lazy para as duas views (com páginas provisórias) e teste do `App` ajustado.
+- **Arquivos envolvidos:** `src/app/app.ts`, `src/app/app.html`, `src/app/app.scss`, `src/app/app.spec.ts`, `src/app/app.config.ts`, `src/app/app.routes.ts`, `src/index.html`, `src/styles.scss`, `src/app/features/dashboard/dashboard.component.ts`, `src/app/features/dashboard/dashboard.routes.ts`, `src/app/features/lista-filmes/lista-filmes.component.ts`, `src/app/features/lista-filmes/lista-filmes.routes.ts`, specs correspondentes.
+- **O que fazer:**
+  1. Substituir todo o conteúdo de `app.html` por um shell mínimo com `<router-outlet />` (o menu entra na T2). Remover a signal `title` de `app.ts` se ficar sem uso.
+  2. Em `app.config.ts`, adicionar `provideHttpClient(withFetch())`.
+  3. Criar `DashboardComponent` e `ListaFilmesComponent` provisórios (só um `<h1>` com "Dashboard" e "List movies").
+  4. Criar `dashboard.routes.ts` e `lista-filmes.routes.ts` exportando as rotas de cada feature, e em `app.routes.ts` configurar: `''` → redirect para `dashboard`; `dashboard` → `loadChildren` de `dashboard.routes`; `lista` → `loadChildren` de `lista-filmes.routes`; `**` → redirect para `dashboard`. Definir `title` em cada rota ("Dashboard | Golden Raspberry Awards", "List | Golden Raspberry Awards").
+  5. Em `src/index.html`: `lang="pt-BR"` e `<title>Golden Raspberry Awards</title>`.
+  6. Em `src/styles.scss`: reset básico (`box-sizing`, margens do `body`, fonte sans-serif do sistema), classe utilitária `.sr-only` e variáveis CSS com a paleta dos Anexos 1 e 2: cabeçalho escuro (ex.: `#343a40`), menu cinza-claro, fundo do conteúdo branco ou quase branco, azul de destaque (link ativo, botão de busca, página atual; ex.: `#007bff` ou um tom mais escuro se o contraste AA exigir), cinza-claro do cabeçalho das tabelas e bordas finas.
+  7. Reescrever `app.spec.ts` (descrições em português) e criar specs dos dois componentes provisórios e das rotas: o `App` é criado; navegar para `''` leva a `/dashboard`; `/lista` renderiza `ListaFilmesComponent`; rota desconhecida leva a `/dashboard` (usar `RouterTestingHarness` ou `provideRouter(routes)` + `Router.navigateByUrl`).
+- **Critérios de aceite:**
+  - [x] Nenhum resquício do template de boas-vindas do CLI.
+  - [x] `HttpClient` disponível via `provideHttpClient(withFetch())`.
+  - [x] As duas features são carregadas de forma lazy (chunks separados no build).
+  - [x] `npm test` passa, sem testes do template antigo.
+  - [x] `npm run build` conclui sem erros.
+- **Como validar:** `npm test`; `npm run build` (conferir no log os lazy chunks de `dashboard` e `lista-filmes`); `npm start`, abrir `http://localhost:4200/` (redireciona para `/dashboard`), abrir `/lista` e `/qualquer-coisa` (redireciona para `/dashboard`).
+- **Notas de execução:**
+  - Executado em 2026-12-06 (log 005).
+  - `app.html` agora tem só `<router-outlet />`; a signal `title` foi removida de `app.ts`; `app.scss` ficou com `:host { display: block; min-height: 100dvh; }`.
+  - Rotas das features exportadas como constantes `DASHBOARD_ROUTES` e `LISTA_FILMES_ROUTES` (UPPER_SNAKE_CASE, conforme a convenção). O `title` de cada página fica na rota da feature, ao lado do componente.
+  - Componentes provisórios com template inline (`<h1>Dashboard</h1>` e `<h1>List movies</h1>`).
+  - Paleta em `src/styles.scss` com variáveis `--cor-*`. O azul de destaque é `#0062cc` e o cinza do texto do menu é `#555d64`, porque `#007bff` (3,98:1) e `#6c757d` não atingem AA. Contrastes conferidos: `#0062cc`/branco 5,80:1; `#0062cc`/menu 5,22:1; menu 6,02:1; cabeçalho 11,51:1. Também foram incluídos `:focus-visible` global e `.sr-only`.
+  - Testes: `app.spec.ts` reescrito; criados `app.routes.spec.ts` (`RouterTestingHarness`: redirect de `''` e de `**`, `/lista`, títulos), `app.config.spec.ts` (`HttpClient` injetável e rotas registradas) e specs dos dois componentes. São 5 suítes e 12 testes passando, com 100% de cobertura em `src/app/**`.
+  - Build: chunks lazy `dashboard-routes` (384 B) e `lista-filmes-routes` (387 B); inicial com 214,81 kB, dentro do budget.
+  - Fora do escopo: o projeto não tem `ng lint` configurado (sem ESLint). O aviso `TS151001` do ts-jest (`esModuleInterop`) já existia e não afeta os testes. A validação manual com `npm start` fica para o humano.
+
+### T2 — Layout base e menu de navegação
+- **Status:** 🔴 Pendente
+- **Responsável:** angular-frontend
+- **Depende de:** T1
+- **Contexto:** A demanda exige um menu com links para as duas views. Pelos **Anexos 1 e 2**, o layout tem cabeçalho escuro de largura total com "Frontend Angular Test", menu lateral cinza-claro à esquerda com os links "Dashboard" e "List" (o ativo em azul) e o conteúdo à direita. Em telas menores que 768 px, o menu fica acima do conteúdo (decisão do plano).
+- **Arquivos envolvidos:** `src/app/layout/menu/menu.component.ts` (+ `.html`/`.scss` se necessário), `src/app/layout/menu/menu.component.spec.ts`, `src/app/app.ts`, `src/app/app.html`, `src/app/app.scss`, `src/app/app.spec.ts`, `src/styles.scss`.
+- **O que fazer:**
+  1. Criar `MenuComponent` (`app-menu`) com `<nav aria-label="Main menu">` e uma lista de links: "Dashboard" (`/dashboard`) e "List" (`/lista`), usando `RouterLink` e `RouterLinkActive` (classe `ativo` + `ariaCurrentWhenActive="page"`). Os itens vêm de uma constante `ITENS_MENU` (`menu.const.ts`) com `rotulo` e `rota`.
+  2. Montar o shell em `app.html`: `<header>` escuro com o texto **"Frontend Angular Test"** (branco, alinhado à esquerda), `<app-menu>` e `<main id="conteudo">` com `<router-outlet />`. Incluir link "Skip to content" visível só no foco.
+  3. Estilizar com CSS Grid conforme os Anexos 1 e 2: cabeçalho em toda a largura; menu lateral fixo (~180–200 px) com fundo cinza-claro, que ocupa toda a altura restante da tela; links em texto simples, sem marcadores, um por linha, o inativo em cinza e o ativo em azul; conteúdo fluido com espaçamento interno. Abaixo de 768 px, o menu fica horizontal acima do conteúdo.
+  4. Testes: `MenuComponent` renderiza os 2 links com os textos "Dashboard" e "List" e `href` corretos; o link da rota ativa recebe `aria-current="page"` e a classe `ativo`; o `App` renderiza `header` com o texto "Frontend Angular Test", `app-menu` e `main`.
+- **Critérios de aceite:**
+  - [ ] Cabeçalho e menu visualmente equivalentes aos Anexos 1 e 2 (cabeçalho escuro "Frontend Angular Test", menu lateral cinza-claro).
+  - [ ] Menu visível em todas as views, com links funcionais para Dashboard e Lista.
+  - [ ] Link ativo em azul e com `aria-current="page"`.
+  - [ ] Foco visível em todos os links; navegação por teclado funciona.
+  - [ ] Layout se adapta em largura < 768 px.
+  - [ ] `npm test` passa com os novos testes.
+- **Como validar:** `npm test`; `npm start`, comparar cabeçalho e menu com os Anexos 1 e 2, clicar nos dois itens do menu e conferir o destaque azul; navegar com Tab; reduzir a janela para < 768 px.
+- **Notas de execução:** _(preenchido pelo executor)_
+
+### T3 — Modelos e camada de API (`FilmesApi`)
+- **Status:** 🔴 Pendente
+- **Responsável:** angular-frontend
+- **Depende de:** T1
+- **Contexto:** Todas as telas consomem `https://challenge.outsera.tech/api/movies`. Centralizar o acesso num serviço (`FilmesApi`) isola o formato da API do resto do app (padrão Adapter) e facilita os testes. Como é usado por dashboard e lista, fica em `src/app/api/` (regra de serviço global da skill de convenções).
+  Endpoints (todos GET, JSON):
+  - `/movies?page={int}&size={int}&winner={bool?}&year={int?}` → `Pagina<Filme>` (`page` começa em 0; `page` e `size` obrigatórios).
+  - `/movies/yearsWithMultipleWinners` → `{ years: [{ year, winnerCount }] }`.
+  - `/movies/studiosWithWinCount` → `{ studios: [{ name, winCount }] }`.
+  - `/movies/maxMinWinIntervalForProducers` → `{ min: ProdutorComIntervalo[], max: ProdutorComIntervalo[] }`.
+  - `/movies/winnersByYear?year={int}` → `Filme[]`.
+  - Erros 400/404/500 → `{ status, timestamp, message }`.
+- **Arquivos envolvidos:** `src/app/api/api-base-url.token.ts`, `src/app/api/filmes.api.ts`, `src/app/api/filmes.api.spec.ts`, `src/app/model/filme.ts`, `src/app/model/pagina.ts`, `src/app/model/erro-api.ts`, `src/app/model/ano-com-vencedores.ts`, `src/app/model/estudio-com-vitorias.ts`, `src/app/model/produtor-com-intervalo.ts`, `src/app/model/filtro-filmes.ts`.
+- **O que fazer:**
+  1. Criar `API_BASE_URL = new InjectionToken<string>('API_BASE_URL', { providedIn: 'root', factory: () => 'https://challenge.outsera.tech/api' })`.
+  2. Criar os modelos listados na seção "Modelo de dados" (classes para respostas da API, `interface FiltroFilmes { page: number; size: number; year?: number; winner?: boolean }`).
+  3. Criar `FilmesApi` (singleton, `@Service()` ou `@Injectable({ providedIn: 'root' })`) com `inject(HttpClient)` e `inject(API_BASE_URL)` e os métodos:
+     - `listarFilmes(filtro: FiltroFilmes): Observable<Pagina<Filme>>` — monta `HttpParams` com `page` e `size` e inclui `year`/`winner` só quando definidos.
+     - `listarAnosComMultiplosVencedores(): Observable<AnoComVencedores[]>` — devolve `resposta.years`.
+     - `listarEstudiosComVitorias(): Observable<EstudioComVitorias[]>` — devolve `resposta.studios`.
+     - `buscarIntervaloPremiosProdutores(): Observable<RespostaIntervaloProdutores>` — devolve `{ min, max }`.
+     - `listarVencedoresPorAno(ano: number): Observable<Filme[]>`.
+  4. Testes com `provideHttpClient()`, `provideHttpClientTesting()` e `HttpTestingController`, um por método: URL e parâmetros corretos (incluindo a ausência de `year`/`winner` quando não informados e `winner=false` quando `false`), desembrulho de `years`/`studios`, propagação de erro HTTP (`HttpErrorResponse` com corpo `ErroApi`). Um teste sobrescrevendo `API_BASE_URL` para confirmar que a URL base vem do token.
+  5. **Checagem de CORS:** com `npm start`, chamar temporariamente um método da API (ex.: pelo console, ou um `console.log` provisório removido antes de concluir) e conferir no DevTools se a resposta chega. Registrar o resultado nas notas. Se houver bloqueio, **parar** e registrar; o humano decide pelo proxy (`proxy.conf.json` + `API_BASE_URL = '/api'`).
+- **Critérios de aceite:**
+  - [ ] Nenhuma URL da API fora de `filmes.api.ts`/`api-base-url.token.ts`.
+  - [ ] Todos os métodos tipados, sem `any`.
+  - [ ] Testes cobrem todos os métodos, parâmetros opcionais e erro HTTP.
+  - [ ] Resultado da checagem de CORS registrado nas notas.
+  - [ ] `npm test` passa.
+- **Como validar:** `npm test -- src/app/api`; ler as notas para o resultado do CORS.
+- **Notas de execução:** _(preenchido pelo executor)_
+
+### T4 — Componentes compartilhados: painel e estado de requisição
+- **Status:** 🔴 Pendente
+- **Responsável:** angular-frontend
+- **Depende de:** T1
+- **Contexto:** Os 4 painéis do dashboard e a lista repetem a mesma moldura (card com título) e os mesmos estados (carregando, erro, vazio). Componentes de apresentação reutilizáveis evitam duplicação e mantêm os estilos dentro do budget. O visual dos cards e das tabelas segue os **Anexos 1 e 2**: card branco com sombra leve e título em negrito; tabela com cabeçalho cinza-claro em negrito, bordas finas cinza, fonte pequena e linhas zebradas (zebra visível no Anexo 2).
+- **Arquivos envolvidos:** `src/app/shared/components/painel/painel.component.ts` (+ spec), `src/app/shared/components/estado-requisicao/estado-requisicao.component.ts` (+ spec), `src/styles.scss`.
+- **O que fazer:**
+  1. `PainelComponent` (`app-painel`): `titulo = input.required<string>()`; renderiza `<section>` com `aria-labelledby` apontando para um `<h2>` com o título (id único gerado por contador estático ou `inject(...)`), e `<ng-content />` no corpo.
+  2. `EstadoRequisicaoComponent` (`app-estado-requisicao`): inputs `carregando = input(false)`, `erro = input<unknown>(undefined)`, `vazio = input(false)`, `mensagemVazio = input('No data found')`. Exibe:
+     - carregando → "Loading..." com `role="status"`;
+     - erro → mensagem com `role="alert"`: se o erro for `HttpErrorResponse` com corpo `{ message }`, usa essa mensagem; senão "Could not load data. Please try again.". A extração fica num `computed()`.
+     - vazio (sem carregamento e sem erro) → `mensagemVazio`.
+     - nenhum dos casos → não renderiza nada.
+  3. Em `src/styles.scss`, criar os estilos globais conforme os anexos e reutilizados por todos os componentes: tabela (`.tabela`: largura total, bordas finas cinza, `<th>` com fundo cinza-claro e negrito, linhas zebradas, fonte pequena), botão primário (`.botao`, azul; variante quadrada `.botao--icone` para a lupa do Anexo 1), campos (`.campo`, borda fina e largura total) e card (`.painel`: fundo branco, sombra leve, padding, título `h2` em negrito de tamanho moderado).
+  4. Testes: título renderizado e conteúdo projetado (com host de teste); cada estado do `EstadoRequisicaoComponent`, incluindo a mensagem vinda de `ErroApi` e a mensagem genérica; prioridade carregando > erro > vazio.
+- **Critérios de aceite:**
+  - [ ] Componentes com `input()`, sem lógica de negócio.
+  - [ ] Estados acessíveis (`role="status"` e `role="alert"`).
+  - [ ] Estilos de tabela, botão, campo e card centralizados em `styles.scss` e visualmente equivalentes aos Anexos 1 e 2.
+  - [ ] `npm test` passa.
+- **Como validar:** `npm test -- src/app/shared`.
+- **Notas de execução:** _(preenchido pelo executor)_
+
+### T5 — Dashboard: grade e painel "anos com múltiplos vencedores"
+- **Status:** 🔴 Pendente
+- **Responsável:** angular-frontend
+- **Depende de:** T2, T3, T4
+- **Contexto:** Primeira fatia vertical do dashboard. Define a grade 2x2 dos painéis e o padrão painel = componente + serviço provido no componente + `rxResource`, que será repetido em T6–T8. Referência visual: **Anexo 1**, card do canto superior esquerdo ("List years with multiple winners").
+- **Arquivos envolvidos:** `src/app/features/dashboard/dashboard.component.ts` (+ `.html`/`.scss`, spec), `src/app/features/dashboard/paineis/anos-multiplos-vencedores/anos-multiplos-vencedores.component.ts` (+ spec), `src/app/features/dashboard/paineis/anos-multiplos-vencedores/anos-multiplos-vencedores.service.ts` (+ spec).
+- **O que fazer:**
+  1. `DashboardComponent`: `<h1 class="sr-only">Dashboard</h1>`, oculto porque o Anexo 1 não mostra título, e grade CSS de 2 colunas com espaçamento entre os cards (1 coluna abaixo de 992 px). Nesta tarefa só entra o primeiro painel. Ordem do Anexo 1: (1) anos, no alto à esquerda; (2) estúdios, no alto à direita; (3) produtores, embaixo à esquerda; (4) vencedores por ano, embaixo à direita. Cada card ocupa só a altura do próprio conteúdo (`align-items: start`).
+  2. `AnosMultiplosVencedoresService` (provido em `providers` do componente): `inject(FilmesApi)` e expõe `anos = rxResource({ stream: () => api.listarAnosComMultiplosVencedores() })`.
+  3. `AnosMultiplosVencedoresComponent` (`app-anos-multiplos-vencedores`): dentro de `<app-painel titulo="List years with multiple winners">`, usa `<app-estado-requisicao>` (carregando/erro/vazio) e uma `<table class="tabela">` com `<caption>` (pode ser visualmente oculta), colunas **Year** e **Win Count** (`<th scope="col">`), uma linha por ano (`@for` com `track ano.year`).
+  4. Testes:
+     - serviço: chama `FilmesApi.listarAnosComMultiplosVencedores` (mock com `jest.fn()` retornando `of(...)`);
+     - componente: com `HttpTestingController` (ou `FilmesApi` mockado), renderiza 3 linhas com os dados de exemplo `[{year:1986,winnerCount:2},{year:1990,winnerCount:2},{year:2015,winnerCount:2}]`; exibe carregando antes da resposta; exibe erro em falha; exibe vazio com lista vazia;
+     - dashboard: contém `app-anos-multiplos-vencedores`.
+- **Critérios de aceite:**
+  - [ ] Card com título "List years with multiple winners" e tabela **Year | Win Count**, como no Anexo 1.
+  - [ ] Estados de carregando, erro e vazio funcionando.
+  - [ ] Grade 2x2 do Anexo 1 pronta para os 4 painéis e responsiva.
+  - [ ] `npm test` passa.
+- **Como validar:** `npm test -- src/app/features/dashboard`; `npm start`, abrir `/dashboard` e conferir a tabela (1986, 1990, 2015 com 2 vitórias cada, conforme API atual).
+- **Notas de execução:** _(preenchido pelo executor)_
+
+### T6 — Dashboard: painel "top 3 estúdios"
+- **Status:** 🔴 Pendente
+- **Responsável:** angular-frontend
+- **Depende de:** T5
+- **Contexto:** A API `studiosWithWinCount` devolve todos os estúdios; o requisito pede só os três com mais vitórias. A regra (ordenar desc por `winCount` e pegar 3) fica no serviço do painel, como função pura testável. Referência visual: **Anexo 1**, card do canto superior direito ("Top 3 studios with winners": Columbia Pictures 6, Paramount Pictures 6, Warner Bros. 5).
+- **Arquivos envolvidos:** `src/app/features/dashboard/paineis/top-estudios/top-estudios.component.ts` (+ spec), `src/app/features/dashboard/paineis/top-estudios/top-estudios.service.ts` (+ spec), `src/app/features/dashboard/dashboard.component.html`, `src/app/features/dashboard/dashboard.component.spec.ts`.
+- **O que fazer:**
+  1. `TopEstudiosService` (provido no componente): constante `QUANTIDADE_TOP_ESTUDIOS = 3`; método público `selecionarTopEstudios(estudios: EstudioComVitorias[]): EstudioComVitorias[]` (cópia ordenada desc por `winCount`, ordenação estável, `slice(0, 3)`, sem mutar a entrada); `estudios = rxResource({ stream: () => api.listarEstudiosComVitorias().pipe(map(...selecionarTopEstudios)) })`.
+  2. `TopEstudiosComponent` (`app-top-estudios`): painel "Top 3 studios with winners", tabela com colunas **Name** e **Win Count**, estados via `app-estado-requisicao`.
+  3. Incluir o painel na grade do `DashboardComponent` (posição 2).
+  4. Testes: `selecionarTopEstudios` com lista desordenada, com menos de 3 itens, com empate e confirmando que a entrada não é mutada; componente renderiza no máximo 3 linhas na ordem certa; estados de carregando/erro/vazio; dashboard contém `app-top-estudios`.
+- **Critérios de aceite:**
+  - [ ] Card "Top 3 studios with winners" com tabela **Name | Win Count**, como no Anexo 1.
+  - [ ] No máximo 3 estúdios exibidos, em ordem decrescente de vitórias.
+  - [ ] Regra de seleção coberta por testes de função pura.
+  - [ ] `npm test` passa.
+- **Como validar:** `npm test -- top-estudios`; `npm start`, conferir o painel no `/dashboard`.
+- **Notas de execução:** _(preenchido pelo executor)_
+
+### T7 — Dashboard: painel "intervalo entre vitórias de produtores"
+- **Status:** 🔴 Pendente
+- **Responsável:** angular-frontend
+- **Depende de:** T5
+- **Contexto:** O endpoint `maxMinWinIntervalForProducers` devolve `{ min: [...], max: [...] }`. O requisito pede tabelas com o maior e o menor intervalo; podem existir vários produtores em cada grupo. Referência visual: **Anexo 1**, card do canto inferior esquerdo. Os subtítulos "Maximum" e "Minimum" aparecem em fonte maior e sem negrito, cada um acima da sua tabela.
+- **Arquivos envolvidos:** `src/app/features/dashboard/paineis/intervalo-produtores/intervalo-produtores.component.ts` (+ spec), `src/app/features/dashboard/paineis/intervalo-produtores/intervalo-produtores.service.ts` (+ spec), `src/app/features/dashboard/paineis/intervalo-produtores/tabela-intervalo-produtores.component.ts` (+ spec), `src/app/features/dashboard/dashboard.component.html`, `src/app/features/dashboard/dashboard.component.spec.ts`.
+- **O que fazer:**
+  1. `IntervaloProdutoresService` (provido no componente): `intervalos = rxResource({ stream: () => api.buscarIntervaloPremiosProdutores() })`.
+  2. `TabelaIntervaloProdutoresComponent` (`app-tabela-intervalo-produtores`): inputs `titulo` (ex.: "Maximum") e `produtores: ProdutorComIntervalo[]`; renderiza `<h3>` + tabela com colunas **Producer**, **Interval**, **Previous Year**, **Following Year**; mensagem de vazio se a lista estiver vazia.
+  3. `IntervaloProdutoresComponent` (`app-intervalo-produtores`): painel "Producers with longest and shortest interval between wins"; usa `app-estado-requisicao`; com dados, renderiza duas `app-tabela-intervalo-produtores`: "Maximum" (`max`) e "Minimum" (`min`).
+  4. Incluir o painel na grade do dashboard (posição 3).
+  5. Testes: tabela renderiza N linhas e os 4 valores corretos; vazio; componente exibe as duas tabelas com dados de exemplo (`max`: Matthew Vaughn, 13, 2002, 2015; `min`: Joel Silver, 1, 1990, 1991), incluindo caso com 2 produtores no mesmo grupo; carregando/erro; dashboard contém `app-intervalo-produtores`.
+- **Critérios de aceite:**
+  - [ ] Card "Producers with longest and shortest interval between wins" com os subtítulos "Maximum" e "Minimum" e duas tabelas **Producer | Interval | Previous Year | Following Year**, como no Anexo 1.
+  - [ ] Todos os produtores de cada grupo exibidos.
+  - [ ] `npm test` passa.
+- **Como validar:** `npm test -- intervalo-produtores`; `npm start`, conferir o painel no `/dashboard`.
+- **Notas de execução:** _(preenchido pelo executor)_
+
+### T8 — Dashboard: painel "vencedores por ano" com busca
+- **Status:** 🔴 Pendente
+- **Responsável:** angular-frontend
+- **Depende de:** T5
+- **Contexto:** Último painel: o usuário informa um ano num campo de busca e vê os filmes vencedores daquele ano (`GET /movies/winnersByYear?year=`). A requisição só ocorre após uma busca explícita com ano válido. Referência visual: **Anexo 1**, card do canto inferior direito ("List movie winners by year"). O campo numérico ocupa a largura toda, com placeholder "Search by year", e tem à direita um botão azul quadrado com ícone de lupa; abaixo, a tabela **Id | Year | Title** aparece só com o cabeçalho até a primeira busca.
+- **Arquivos envolvidos:** `src/app/features/dashboard/paineis/vencedores-por-ano/vencedores-por-ano.component.ts` (+ `.html`, spec), `src/app/features/dashboard/paineis/vencedores-por-ano/vencedores-por-ano.service.ts` (+ spec), `src/app/features/dashboard/dashboard.component.html`, `src/app/features/dashboard/dashboard.component.spec.ts`.
+- **O que fazer:**
+  1. `VencedoresPorAnoService` (provido no componente): `anoBuscado = signal<number | undefined>(undefined)`; `vencedores = rxResource({ params: () => this.anoBuscado(), stream: ({ params }) => api.listarVencedoresPorAno(params) })` (sem `params` definido, o resource fica ocioso); método `buscar(ano: number)`.
+  2. `VencedoresPorAnoComponent` (`app-vencedores-por-ano`): painel "List movie winners by year"; `<form>` em linha (flex) com `<input type="number">` de largura total, placeholder **"Search by year"** e `<label class="sr-only">Search by year</label>` associado, e, à direita, botão `type="submit"` azul quadrado (`.botao .botao--icone`) com ícone de lupa em SVG inline (`aria-hidden="true"`) e `aria-label="Search"`. Usar Signal Forms (`form()` + validadores `required`, `min(1900)`, `max(2100)` e inteiro) com a diretiva `[formField]`; no submit válido, chama `service.buscar(ano)`. Com ano inválido, exibe mensagem de validação abaixo do campo, ligada a ele por `aria-describedby`, e não chama a API.
+  3. Resultado: tabela com colunas **Id**, **Year**, **Title**, sempre visível como no Anexo 1. Antes de qualquer busca, mostra só o cabeçalho, sem mensagem de vazio. Após uma busca sem resultados, mostra "No winners found for <ano>". Carregando e erro via `app-estado-requisicao`.
+  4. Incluir o painel na grade do dashboard (posição 4).
+  5. Testes: estado inicial mostra o cabeçalho Id/Year/Title sem linhas e sem requisição; busca válida dispara uma requisição com `year` correto e renderiza as linhas; Enter no campo dispara a busca; botão tem `aria-label="Search"`; ano vazio/fora do intervalo/não inteiro não dispara requisição e mostra validação; resultado vazio mostra a mensagem com o ano; erro exibido; nova busca substitui o resultado anterior; dashboard contém `app-vencedores-por-ano`.
+- **Critérios de aceite:**
+  - [ ] Campo "Search by year" + botão azul quadrado com lupa + tabela **Id | Year | Title**, como no Anexo 1.
+  - [ ] Busca só com ano válido, por botão ou Enter.
+  - [ ] Tabela com os vencedores do ano buscado.
+  - [ ] Estados inicial (só cabeçalho), carregando, vazio e erro tratados.
+  - [ ] Campo com label e mensagem de erro acessíveis.
+  - [ ] `npm test` passa.
+- **Como validar:** `npm test -- vencedores-por-ano`; `npm start`, no `/dashboard` buscar 1990 (dois vencedores, conforme API atual), outro ano qualquer da lista e 1800 (validação, sem requisição na aba Network).
+- **Notas de execução:** _(preenchido pelo executor)_
+
+### T9 — Componente compartilhado de paginação
+- **Status:** 🔴 Pendente
+- **Responsável:** angular-frontend
+- **Depende de:** T4
+- **Contexto:** A lista de filmes tem paginação no servidor (`page` 0-based). O componente de paginação é só de apresentação: recebe a página atual e o total e emite a página escolhida. Referência visual: **Anexo 2**, rodapé da tabela. Os controles ficam centralizados numa faixa cinza-clara, nesta ordem: primeira (⏮), anterior (◀), números em janela de 5 (página atual com fundo azul e texto branco, as demais em texto cinza simples), próxima (▶) e última (⏭).
+- **Arquivos envolvidos:** `src/app/shared/components/paginacao/paginacao.component.ts` (+ `.html`, spec).
+- **O que fazer:**
+  1. `PaginacaoComponent` (`app-paginacao`): inputs `paginaAtual = input.required<number>()` (0-based) e `totalPaginas = input.required<number>()`; `paginaAlteradaEmitter = output<number>()` (nome conforme convenção de EventEmitter).
+  2. `computed()` `paginasVisiveis`: janela de exatamente 5 números (ou menos, se `totalPaginas < 5`) ao redor da página atual, sem passar dos limites. Exemplos com 14 páginas: atual 0 → 1–5; atual 6 → 5–9; atual 13 → 10–14.
+  3. Template: `<nav aria-label="Pagination">` com botões, nesta ordem: primeira (⏮, `aria-label="First page"`), anterior (◀, `aria-label="Previous page"`), números (exibidos a partir de 1, `aria-label="Page N"`), próxima (▶, `aria-label="Next page"`) e última (⏭, `aria-label="Last page"`). Ícones em SVG inline ou caracteres com `aria-hidden="true"`. Primeira e anterior ficam desabilitados na primeira página; próxima e última, na última. A página atual tem `aria-current="page"`, fundo azul e texto branco; as demais são botões sem borda, em cinza. Tudo centralizado numa faixa cinza-clara, para o componente ser usado como rodapé da tabela (T10).
+  4. Não renderiza nada quando `totalPaginas <= 1`.
+  5. Testes: janela de páginas no início, meio e fim (exemplos do passo 2); menos de 5 páginas; cliques em primeira/anterior/número/próxima/última emitem o índice correto (0-based); estados desabilitados nas bordas; `aria-current` na página atual; nada renderizado com 0 ou 1 página.
+- **Critérios de aceite:**
+  - [ ] Controles primeira/anterior/janela de 5 páginas/próxima/última na ordem e no estilo do Anexo 2.
+  - [ ] Navegação por todos os controles funcionando.
+  - [ ] Emissões 0-based; exibição 1-based.
+  - [ ] Acessível por teclado, com `aria-current` e `aria-label`.
+  - [ ] `npm test` passa.
+- **Como validar:** `npm test -- paginacao`.
+- **Notas de execução:** _(preenchido pelo executor)_
+
+### T10 — Lista de filmes: tabela paginada
+- **Status:** 🔴 Pendente
+- **Responsável:** angular-frontend
+- **Depende de:** T3, T4, T9
+- **Contexto:** Substitui a página provisória de `/lista` pela listagem real, paginada no servidor com 15 itens por página. Os filtros entram na T11, então o estado já deve prever `year` e `winner`, e o `<thead>` já deve ter a estrutura de duas linhas que vai receber os filtros. Referência visual: **Anexo 2**.
+- **Arquivos envolvidos:** `src/app/features/lista-filmes/lista-filmes.component.ts` (+ `.html`, spec), `src/app/features/lista-filmes/lista-filmes.service.ts` (+ spec), `src/app/features/lista-filmes/lista-filmes.const.ts`.
+- **O que fazer:**
+  1. `TAMANHO_PAGINA_FILMES = 15` em `lista-filmes.const.ts`.
+  2. `ListaFilmesService` (provido no componente): estado em signals `pagina = signal(0)`, `ano = signal<number | undefined>(undefined)`, `vencedor = signal<boolean | undefined>(undefined)`; `filtro = computed<FiltroFilmes>(...)`; `filmes = rxResource({ params: () => this.filtro(), stream: ({ params }) => api.listarFilmes(params) })`; `totalPaginas = computed(() => this.filmes.value()?.totalPages ?? 0)`; método `irParaPagina(pagina: number)`.
+  3. `ListaFilmesComponent`, conforme o Anexo 2: card branco (`app-painel` com título "List movies"; ou `<h1>List movies</h1>` em negrito acima de um card `.painel`, o que ficar mais próximo do anexo, mantendo um único `h1` na página) com uma tabela de colunas **ID**, **Year**, **Title**, **Winner?**, com cabeçalhos centralizados. O `<thead>` tem duas linhas: na primeira, os títulos, com `rowspan="2"` em ID e Title; na segunda, as células sob "Year" e "Winner?", que ficam vazias nesta tarefa e recebem os filtros na T11. Linhas zebradas; Winner? exibido como "Yes"/"No". `app-paginacao` fica no rodapé da tabela (`<tfoot>` com `colspan="4"`, ou logo abaixo dentro da mesma borda), ligado a `service.pagina()`/`service.totalPaginas()` e emitindo para `irParaPagina`. `app-estado-requisicao` para carregando/erro/vazio. Manter a tabela anterior visível durante o carregamento da próxima página (usar `filmes.value()` enquanto `isLoading()`), evitando "pulo" de layout.
+  4. Testes:
+     - serviço: filtro inicial `{ page: 0, size: 15 }`; `irParaPagina(2)` atualiza o filtro; `totalPaginas` derivado da resposta;
+     - componente: cabeçalhos ID/Year/Title/Winner?; primeira requisição com `page=0&size=15`; renderiza 15 linhas com "Yes"/"No"; paginação renderizada no rodapé; clicar na página 2 dispara `page=1`; carregando/erro/vazio.
+- **Critérios de aceite:**
+  - [ ] Título "List movies" e tabela **ID | Year | Title | Winner?** com linhas zebradas e paginação no rodapé, como no Anexo 2.
+  - [ ] 15 itens por página.
+  - [ ] Paginação no servidor funcionando (206 filmes → 14 páginas, conforme API atual).
+  - [ ] Estados de carregando, erro e vazio.
+  - [ ] `npm test` passa.
+- **Como validar:** `npm test -- lista-filmes`; `npm start`, abrir `/lista`, comparar com o Anexo 2 (primeira página começa em "1 · 1980 · Can't Stop the Music · Yes", conforme API atual), navegar entre páginas e conferir na aba Network os parâmetros `page` e `size`.
+- **Notas de execução:** _(preenchido pelo executor)_
+
+### T11 — Lista de filmes: filtros por ano e por vencedor
+- **Status:** 🔴 Pendente
+- **Responsável:** angular-frontend
+- **Depende de:** T10
+- **Contexto:** A demanda exige dois filtros na lista: por ano e por vencedor. A API aceita `year` e `winner` opcionais em `/movies`. Ao mudar filtro, a paginação volta para a primeira página. Referência visual: **Anexo 2**. Os filtros ficam **dentro do cabeçalho da tabela**, na segunda linha do `<thead>` criada na T10: sob "Year", um input de largura total com placeholder "Filter by year"; sob "Winner?", um select de largura total com valor padrão "Yes/No".
+- **Arquivos envolvidos:** `src/app/features/lista-filmes/filtros-filmes/filtro-ano.component.ts` (+ spec), `src/app/features/lista-filmes/filtros-filmes/filtro-vencedor.component.ts` (+ spec), `src/app/features/lista-filmes/filtro-vencedor.enum.ts`, `src/app/features/lista-filmes/lista-filmes.service.ts` (+ spec), `src/app/features/lista-filmes/lista-filmes.component.html` (+ spec).
+- **O que fazer:**
+  1. `FiltroVencedorEnum { TODOS = 'todos', SIM = 'sim', NAO = 'nao' }` e conversão para `boolean | undefined` num método do serviço (`converterFiltroVencedor`).
+  2. `ListaFilmesService`: métodos `filtrarPorAno(ano: number | undefined)` e `filtrarPorVencedor(filtro: FiltroVencedorEnum)`, ambos atualizando o filtro e voltando `pagina` para 0.
+  3. Como os filtros ficam em células diferentes do `<thead>`, criar dois componentes pequenos, cada um usado dentro do seu `<th>`/`<td>` da segunda linha do cabeçalho:
+     - `FiltroAnoComponent` (`app-filtro-ano`): `<input type="number">` de largura total com placeholder **"Filter by year"** e `aria-label="Filter by year"` (ou `<label class="sr-only">`). Output `anoAlteradoEmitter`. O ano é emitido com debounce de 400 ms e só quando o campo está vazio (limpa o filtro → `undefined`) ou tem um ano inteiro de 4 dígitos; valor inválido mostra mensagem de validação curta e não emite. Usar Signal Forms; para o debounce, usar `toObservable` + `debounceTime` ou o `debounce` do Signal Forms, se disponível.
+     - `FiltroVencedorComponent` (`app-filtro-vencedor`): `<select>` de largura total com `aria-label="Filter by winner"` e as opções **"Yes/No"** (`TODOS`, padrão), **"Yes"** (`SIM`) e **"No"** (`NAO`). Output `vencedorAlteradoEmitter`, que emite na mudança.
+  4. Em `lista-filmes.component.html`, colocar `app-filtro-ano` na célula sob "Year" e `app-filtro-vencedor` na célula sob "Winner?" (segunda linha do `<thead>`, como no Anexo 2), ligando os outputs a `filtrarPorAno`/`filtrarPorVencedor`. Os filtros **não** ficam acima da tabela.
+  5. Testes:
+     - serviço: filtrar por ano/vencedor atualiza o filtro e zera a página; conversão do enum para `true`/`false`/`undefined`;
+     - `FiltroAnoComponent`: placeholder "Filter by year"; debounce (usar `jest.useFakeTimers()` e `jest.advanceTimersByTime(400)`); ano inválido não emite; limpar o campo emite `undefined`;
+     - `FiltroVencedorComponent`: opções "Yes/No", "Yes", "No" nessa ordem, com "Yes/No" como padrão; a mudança emite o enum correto;
+     - lista: os filtros são renderizados dentro do `<thead>` (sob Year e Winner?); com filtros aplicados, a requisição inclui `year`/`winner` corretos e `page=0`; com "Yes/No", o parâmetro `winner` não é enviado; combinação ano + vencedor.
+- **Critérios de aceite:**
+  - [ ] Filtros dentro do cabeçalho da tabela, sob "Year" ("Filter by year") e sob "Winner?" (select "Yes/No"), como no Anexo 2.
+  - [ ] Filtro por ano e por vencedor funcionam isolados e combinados.
+  - [ ] Mudar filtro volta para a página 1 (page=0).
+  - [ ] Parâmetros opcionais omitidos quando não filtrados.
+  - [ ] Campos com nome acessível (`aria-label` ou label oculto) e validação acessível.
+  - [ ] `npm test` passa.
+- **Como validar:** `npm test -- lista-filmes`; `npm start`, comparar o cabeçalho da tabela com o Anexo 2; em `/lista` filtrar ano 1990 (poucos resultados, uma página), vencedor "Yes", combinação 1990 + "Yes" (dois filmes), limpar filtros; conferir na aba Network os parâmetros enviados.
+- **Notas de execução:** _(preenchido pelo executor)_
+
+### T12 — Acabamento: responsividade, acessibilidade e cobertura
+- **Status:** 🔴 Pendente
+- **Responsável:** angular-frontend
+- **Depende de:** T2, T6, T7, T8, T11
+- **Contexto:** Com todas as funcionalidades prontas, falta garantir a qualidade transversal: acessibilidade (AXE/WCAG AA), responsividade, budgets de build e a cobertura de testes exigida ("testes unitários de todas as funcionalidades").
+- **Arquivos envolvidos:** `jest.config.js`, `src/styles.scss`, componentes e specs que precisarem de ajuste.
+- **O que fazer:**
+  1. Adicionar `coverageThreshold` global de 80% (statements, branches, functions, lines) em `jest.config.js` e excluir da cobertura arquivos sem lógica (`src/main.ts` já está fora; avaliar `*.routes.ts` e `*.const.ts` apenas se necessário, registrando nas notas).
+  2. Rodar `npm run test:coverage` e criar os testes que faltarem até atingir o limite, priorizando branches de serviços e estados de componentes.
+  3. Revisar acessibilidade em todas as views sem alterar o visual dos Anexos 1 e 2: hierarquia de títulos (`h1` por view, oculto no dashboard; `h2` por painel), `<caption>`/`scope` nas tabelas (incluindo o `<thead>` de duas linhas com filtros da lista), nomes acessíveis dos campos e botões de ícone, `aria-current`, foco visível, contraste AA do azul e dos cinzas definidos em `styles.scss` (se o azul do anexo não passar no AA, escurecer o mínimo necessário e registrar nas notas). Rodar o AXE (extensão do navegador ou Lighthouse) em `/dashboard` e `/lista` e corrigir as violações.
+  4. Conferir o layout em 375 px, 768 px e 1280 px de largura (tabelas com rolagem horizontal em telas pequenas, sem quebrar a página).
+  5. Rodar `npm run build` e garantir que nenhum budget é excedido (inclusive `anyComponentStyle`).
+  6. Remover código morto, `console.log` e imports sem uso.
+- **Critérios de aceite:**
+  - [ ] `npm run test:coverage` passa com o limite de 80% configurado.
+  - [ ] Nenhuma violação AXE nas duas views (resultado registrado nas notas).
+  - [ ] Layout utilizável em 375, 768 e 1280 px.
+  - [ ] `npm run build` sem erros nem avisos de budget.
+- **Como validar:** `npm run test:coverage` (ver resumo e `coverage/lcov-report/index.html`); `npm run build`; `npm start` + AXE/Lighthouse nas duas views; DevTools em modo responsivo.
+- **Notas de execução:** _(preenchido pelo executor)_
+
+### T13 — README com instruções do projeto
+- **Status:** 🔴 Pendente
+- **Responsável:** angular-frontend
+- **Depende de:** T12
+- **Contexto:** A demanda exige um README com instruções para rodar o projeto. O README atual é o padrão do Angular CLI, em inglês, e cita e2e inexistente.
+- **Arquivos envolvidos:** `README.md`.
+- **O que fazer:**
+  1. Reescrever o `README.md` em português com: descrição do projeto (Golden Raspberry Awards, categoria Pior Filme); funcionalidades (dashboard com os 4 painéis; lista com paginação e filtros); pré-requisitos (Node 22 e npm 10, versões do `package.json`); instalação (`npm install`); execução (`npm start` → `http://localhost:4200`); testes (`npm test`, `npm run test:watch`, `npm run test:coverage` e limite de cobertura); build (`npm run build` → `dist/`); API consumida (URL base, endpoints usados, link do Swagger) e como trocar a URL base (`API_BASE_URL`; proxy, se tiver sido adotado na T3); estrutura de pastas resumida; tecnologias e decisões principais.
+  2. Remover as seções genéricas do CLI que não se aplicam (scaffolding, e2e).
+- **Critérios de aceite:**
+  - [ ] Seguindo só o README, um desenvolvedor instala, roda, testa e gera o build.
+  - [ ] Comandos citados existem em `package.json`.
+  - [ ] Sem menção a e2e ou Vitest.
+- **Como validar:** ler o README e executar os comandos em sequência num clone limpo (`npm ci`, `npm test`, `npm start`, `npm run build`).
+- **Notas de execução:** _(preenchido pelo executor)_
+
+### T14 — Conferência final contra os Anexos 1 e 2 e os requisitos
+- **Status:** 🔴 Pendente
+- **Responsável:** humano
+- **Depende de:** T13
+- **Contexto:** Conferência final da aplicação inteira contra os layouts de referência ([Anexo 1](anexos/anexo-1-dashboard.png) e [Anexo 2](anexos/anexo-2-lista-filmes.png)) e contra os requisitos da demanda. Cada tarefa de UI já foi validada contra o seu anexo; aqui se confere o conjunto.
+- **Arquivos envolvidos:** `planos/anexos/anexo-1-dashboard.png`, `planos/anexos/anexo-2-lista-filmes.png` (conferência; ajustes viram novas tarefas no plano).
+- **O que fazer:**
+  1. Abrir `/dashboard` ao lado do Anexo 1 e conferir: cabeçalho "Frontend Angular Test"; menu lateral com "Dashboard" em azul; grade 2x2 na ordem anos / estúdios / produtores / vencedores por ano; títulos dos cards; colunas (Year | Win Count; Name | Win Count; Producer | Interval | Previous Year | Following Year com subtítulos Maximum/Minimum; Id | Year | Title); campo "Search by year" com botão azul de lupa; estilo de cards e tabelas.
+  2. Abrir `/lista` ao lado do Anexo 2 e conferir: "List" em azul no menu; título "List movies"; colunas ID | Year | Title | Winner?; filtros "Filter by year" e select "Yes/No" dentro do cabeçalho da tabela; 15 linhas zebradas com "Yes"/"No"; paginação ⏮ ◀ 1–5 ▶ ⏭ centralizada no rodapé, com a página atual em azul.
+  3. Conferir os requisitos: 4 painéis do dashboard; top 3 estúdios; maior e menor intervalo de produtores; busca de vencedores por ano; lista paginada com filtros por ano e vencedor; menu com links; testes unitários (`npm run test:coverage`); README.
+  4. Registrar cada divergência como nova tarefa (T15, T16...) neste plano, com responsável `angular-frontend`.
+- **Critérios de aceite:**
+  - [ ] `/dashboard` equivalente ao Anexo 1 e `/lista` equivalente ao Anexo 2, ou divergências registradas como novas tarefas.
+  - [ ] Todos os requisitos da demanda conferidos.
+- **Como validar:** checklist acima executado pelo humano com `npm start`.
+- **Notas de execução:** _(preenchido pelo humano)_
+
+---
+
+## Protocolo de execução (para os agentes executores)
+
+1. Leia o plano inteiro antes de começar.
+2. Pegue **somente a primeira tarefa 🔴 Pendente** cujas dependências estejam 🟢 Concluídas.
+3. Mude o status dela para 🟡 **Em desenvolvimento**, na seção da tarefa e no quadro de status.
+4. Execute **apenas o que a tarefa descreve**. Se descobrir algo fora do escopo, registre em "Notas de execução" e não faça.
+5. Ao terminar, preencha "Notas de execução", marque os critérios de aceite atendidos e **pare**. A tarefa continua 🟡 até a validação humana.
+6. **Só depois da aprovação explícita do humano**, mude o status para 🟢 **Concluído** e atualize o "Status geral".
+7. Se o humano reprovar, ajuste a tarefa e volte ao passo 5.
+8. Nunca inicie a próxima tarefa sem a anterior estar 🟢 Concluída.
+9. Cada execução gera um log em `logs/` conforme o `CLAUDE.md` (`logs/AAAA-MM-DD_NNN_descricao-curta.md`, modelo `logs/_MODELO.md` e entrada no índice de `logs/README.md`), citando a tarefa (T#) executada.
+10. Commits só quando o humano pedir, em Conventional Commits, um por tarefa.
