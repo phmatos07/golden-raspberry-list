@@ -58,7 +58,7 @@ Execute na seguinte ordem:
 3. **Component Services** (lógica de negócio)
 4. **Components** (apresentação)
 5. **Templates HTML** (views)
-6. **Estilos** (SCSS seguindo metodologia do projeto)
+6. **Estilos** (SCSS seguindo a convenção **BEM**, ver "Estilos (CSS/SCSS) — Convenção BEM")
 
 ### Boas Práticas de Implementação
 
@@ -80,6 +80,46 @@ Execute na seguinte ordem:
 - Para estado local: use serviços com BehaviorSubject/Signal
 - Para estado global complexo: considere NgRx (se já estiver no projeto)
 - Evite estado duplicado entre componentes
+
+#### Estilos (CSS/SCSS) — Convenção BEM
+Todo seletor CSS de componente **DEVE** seguir a convenção **BEM** (Block, Element, Modifier):
+
+- **Formato:** `bloco`, `bloco__elemento`, `bloco--modificador` e `bloco__elemento--modificador`.
+- **Nomes:** em português e kebab-case, no mesmo padrão dos nomes de negócio. Exemplos: `menu__link`, `menu__link--ativo`, `tabela-filmes__celula--centralizada`.
+- **Bloco = componente:** cada componente tem um bloco principal, com nome derivado do seletor sem o prefixo `app-`. Por exemplo, `app-menu` gera o bloco `menu`. Aplique a classe do bloco no elemento raiz do template ou via `host: { class: 'menu' }`.
+- **Elementos pertencem ao bloco, não à hierarquia do DOM:** nunca encadeie elementos (`menu__lista__item` ❌). Use `menu__item` ✅, mesmo que ele esteja dentro de `menu__lista`.
+- **Estados e variações usam modificadores**, sempre junto da classe base: `class="menu__link menu__link--ativo"`. Isso inclui classes aplicadas por diretivas, como `routerLinkActive="menu__link--ativo"`. Não crie classes de estado soltas (`.ativo`, `.selecionado`).
+- **Especificidade baixa e plana:**
+  - estilize só por classe, sem seletores de tag (`ul li a`) ou de id (`#conteudo`) para aparência;
+  - não aninhe seletores de blocos diferentes;
+  - um bloco não estiliza os elementos internos de outro bloco.
+- **Aninhamento SCSS:** use `&__elemento` e `&--modificador` dentro do bloco, com no máximo um nível de aninhamento além do bloco. Pseudo-classes (`&:hover`, `&:focus-visible`) e media queries podem ficar dentro da regra a que se aplicam.
+- **Exceções permitidas:**
+  - classes utilitárias globais documentadas em `src/styles.scss` (ex.: `.sr-only`);
+  - reset/base global de tags em `src/styles.scss`;
+  - `:host` para o layout do próprio elemento hospedeiro.
+
+```scss
+// menu.component.scss
+.menu {
+  &__lista {
+    display: flex;
+    list-style: none;
+  }
+
+  &__link {
+    color: var(--cor-menu-texto);
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &--ativo {
+      color: var(--cor-destaque);
+    }
+  }
+}
+```
 
 #### Testes
 - **Sempre gere testes unitários** para cada componente/serviço
@@ -162,6 +202,7 @@ Antes de considerar qualquer tarefa como concluída, valide:
 - [ ] Código segue **todas** as convenções (skill `conventions-front-end`)
 - [ ] Princípios SOLID foram respeitados (skill `solid`)
 - [ ] Design patterns aplicados foram justificados (skill `design-patterns`)
+- [ ] Seletores CSS/SCSS seguem a convenção **BEM** (bloco, `__elemento`, `--modificador`), sem classes de estado soltas nem seletores de tag/id para aparência
 - [ ] Testes unitários criados/atualizados e **passando**
 - [ ] Lint sem erros (`ng lint`)
 - [ ] Build sem erros (`ng build`)

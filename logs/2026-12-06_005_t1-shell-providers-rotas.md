@@ -4,7 +4,7 @@
 | ------------ | --------------------------------------------------------- |
 | Data         | 2026-12-06                                                |
 | Executor     | Claude Code (Claude Opus 5.5), seguindo o agente `angular-frontend` |
-| Status       | ⚠️ Parcial (implementado; aguarda validação humana da T1) |
+| Status       | ✅ Concluído (T1 validada pelo humano)                    |
 | Relacionados | log 003 (plano), log 004 (anexos)                         |
 
 ## Solicitação

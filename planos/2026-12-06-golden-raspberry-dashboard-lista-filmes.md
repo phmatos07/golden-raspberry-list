@@ -1,7 +1,7 @@
 # Plano: Golden Raspberry Awards — Dashboard e Lista de Filmes
 
 > **Criado em:** 2026-12-06 · **Origem:** prompt (demanda do usuário + especificação da API levantada em https://challenge.outsera.tech/v3/api-docs) + anexos `planos/anexos/anexo-1-dashboard.png` e `planos/anexos/anexo-2-lista-filmes.png`
-> **Status geral:** 0/14 concluídas
+> **Status geral:** 1/14 concluídas
 
 ## Objetivo
 Entregar uma aplicação Angular com duas views (Dashboard e Lista de filmes), acessíveis por um menu, que consome a API pública `https://challenge.outsera.tech/api/movies` para exibir indicados e vencedores da categoria Pior Filme do Golden Raspberry Awards. A entrega inclui testes unitários (Jest) de todas as funcionalidades e um README com instruções para rodar o projeto.
@@ -175,8 +175,8 @@ O layout das duas views deve seguir estes anexos. Toda tarefa de UI cita o anexo
 
 | #   | Tarefa                                               | Responsável      | Status       |
 |-----|------------------------------------------------------|------------------|--------------|
-| T1  | Limpar o shell e configurar providers e rotas lazy   | angular-frontend | 🟡 Em desenvolvimento |
-| T2  | Layout base e menu de navegação                      | angular-frontend | 🔴 Pendente |
+| T1  | Limpar o shell e configurar providers e rotas lazy   | angular-frontend | 🟢 Concluído |
+| T2  | Layout base e menu de navegação                      | angular-frontend | 🟡 Em desenvolvimento |
 | T3  | Modelos e camada de API (`FilmesApi`)                | angular-frontend | 🔴 Pendente |
 | T4  | Componentes compartilhados: painel e estado de requisição | angular-frontend | 🔴 Pendente |
 | T5  | Dashboard: grade e painel "anos com múltiplos vencedores" | angular-frontend | 🔴 Pendente |
@@ -197,7 +197,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
 ## Tarefas
 
 ### T1 — Limpar o shell e configurar providers e rotas lazy
-- **Status:** 🟡 Em desenvolvimento
+- **Status:** 🟢 Concluído
 - **Responsável:** angular-frontend
 - **Depende de:** —
 - **Contexto:** O projeto ainda tem o template de boas-vindas do Angular CLI e rotas vazias. Esta tarefa deixa a base pronta: HTTP disponível, rotas lazy para as duas views (com páginas provisórias) e teste do `App` ajustado.
@@ -228,7 +228,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Fora do escopo: o projeto não tem `ng lint` configurado (sem ESLint). O aviso `TS151001` do ts-jest (`esModuleInterop`) já existia e não afeta os testes. A validação manual com `npm start` fica para o humano.
 
 ### T2 — Layout base e menu de navegação
-- **Status:** 🔴 Pendente
+- **Status:** 🟡 Em desenvolvimento
 - **Responsável:** angular-frontend
 - **Depende de:** T1
 - **Contexto:** A demanda exige um menu com links para as duas views. Pelos **Anexos 1 e 2**, o layout tem cabeçalho escuro de largura total com "Frontend Angular Test", menu lateral cinza-claro à esquerda com os links "Dashboard" e "List" (o ativo em azul) e o conteúdo à direita. Em telas menores que 768 px, o menu fica acima do conteúdo (decisão do plano).
@@ -239,14 +239,23 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   3. Estilizar com CSS Grid conforme os Anexos 1 e 2: cabeçalho em toda a largura; menu lateral fixo (~180–200 px) com fundo cinza-claro, que ocupa toda a altura restante da tela; links em texto simples, sem marcadores, um por linha, o inativo em cinza e o ativo em azul; conteúdo fluido com espaçamento interno. Abaixo de 768 px, o menu fica horizontal acima do conteúdo.
   4. Testes: `MenuComponent` renderiza os 2 links com os textos "Dashboard" e "List" e `href` corretos; o link da rota ativa recebe `aria-current="page"` e a classe `ativo`; o `App` renderiza `header` com o texto "Frontend Angular Test", `app-menu` e `main`.
 - **Critérios de aceite:**
-  - [ ] Cabeçalho e menu visualmente equivalentes aos Anexos 1 e 2 (cabeçalho escuro "Frontend Angular Test", menu lateral cinza-claro).
-  - [ ] Menu visível em todas as views, com links funcionais para Dashboard e Lista.
-  - [ ] Link ativo em azul e com `aria-current="page"`.
-  - [ ] Foco visível em todos os links; navegação por teclado funciona.
-  - [ ] Layout se adapta em largura < 768 px.
-  - [ ] `npm test` passa com os novos testes.
+  - [ ] Cabeçalho e menu visualmente equivalentes aos Anexos 1 e 2 (cabeçalho escuro "Frontend Angular Test", menu lateral cinza-claro). _Implementado; falta a conferência visual humana._
+  - [x] Menu visível em todas as views, com links funcionais para Dashboard e Lista.
+  - [x] Link ativo em azul e com `aria-current="page"`.
+  - [x] Foco visível em todos os links; navegação por teclado funciona.
+  - [x] Layout se adapta em largura < 768 px.
+  - [x] `npm test` passa com os novos testes.
 - **Como validar:** `npm test`; `npm start`, comparar cabeçalho e menu com os Anexos 1 e 2, clicar nos dois itens do menu e conferir o destaque azul; navegar com Tab; reduzir a janela para < 768 px.
-- **Notas de execução:** _(preenchido pelo executor)_
+- **Notas de execução:**
+  - Executado em 2026-12-06 (log 006).
+  - `MenuComponent` (`src/app/layout/menu/`) com template inline, `<nav aria-label="Main menu">`, `RouterLink` + `RouterLinkActive` (classe `ativo`, `ariaCurrentWhenActive="page"`). Itens em `ITENS_MENU` (`menu.const.ts`), tipados pela interface `ItemMenu` (`item-menu.ts`, modelagem interna local ao menu).
+  - Shell em `app.html`: link "Skip to content", `<header>` com "Frontend Angular Test", `<app-menu>` e `<main id="conteudo" tabindex="-1">` com o `<router-outlet />`. Layout com CSS Grid no `:host` do `App`: menu de 190 px em toda a altura restante; abaixo de 768 px, uma coluna só e menu horizontal acima do conteúdo.
+  - **"Skip to content":** com `<base href="/">`, um `href="#conteudo"` puro vira `/#conteudo` e tira o usuário da rota atual. Por isso o clique chama `pularParaConteudo()`, que cancela a navegação e move o foco para o `<main>`. O `href` foi mantido por semântica.
+  - **Desvios visuais leves (acessibilidade):** o link ativo tem `font-weight: 600` além da cor azul, para que o estado ativo não dependa só da cor (WCAG 1.4.1). Os links têm altura mínima de 24 px (WCAG 2.5.8).
+  - Testes: `menu.component.spec.ts` (6 testes: nav com rótulo, textos e `href`, destaque e `aria-current` em `/dashboard` e em `/lista`, navegação no clique). `app.spec.ts` (5 testes: header, menu, main com outlet, skip link movendo o foco). No total, 6 suítes e 21 testes passando, com 100% de cobertura em `src/app/**`.
+  - Build sem erros: inicial com 249,73 kB, dentro do budget, e lazy chunks mantidos.
+  - Não foi possível comparar visualmente com os anexos: não há navegador headless no ambiente. A conferência fica para a validação humana.
+  - **Ajuste BEM (log 008):** os seletores foram migrados para BEM, conforme a nova regra do agente `angular-frontend` (log 007). Menu: bloco `menu` com `menu__lista`, `menu__item`, `menu__link` e o modificador `menu__link--ativo` (substitui a classe `ativo` citada no passo 1, aplicada via `routerLinkActive`). Shell: bloco `layout` aplicado no host do `App` (`host: { class: 'layout' }`), com `layout__link-pular`, `layout__cabecalho`, `layout__titulo`, `layout__menu` (mix no `<app-menu>`) e `layout__conteudo`. O grid continua no `:host`. São 22 testes passando, e o build segue sem erros (inicial com 249,90 kB).
 
 ### T3 — Modelos e camada de API (`FilmesApi`)
 - **Status:** 🔴 Pendente

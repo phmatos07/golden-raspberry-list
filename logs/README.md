@@ -41,4 +41,8 @@ referenciar um log apenas pelo número (ex.: "ver log 001").
 | 002 | 2026-12-06 | Criar pasta e padrão de logs de interações     | ✅     | [002](./2026-12-06_002_criacao-pasta-logs.md)           |
 | 003 | 2026-12-06 | Plano de execução: dashboard e lista de filmes | ✅     | [003](./2026-12-06_003_plano-dashboard-lista-filmes.md) |
 | 004 | 2026-12-06 | Inclusão dos anexos de layout no plano         | ✅     | [004](./2026-12-06_004_anexos-no-plano.md)              |
-| 005 | 2026-12-06 | T1: limpar shell, providers e rotas lazy       | ⚠️     | [005](./2026-12-06_005_t1-shell-providers-rotas.md)     |
+| 005 | 2026-12-06 | T1: limpar shell, providers e rotas lazy       | ✅     | [005](./2026-12-06_005_t1-shell-providers-rotas.md)     |
+| 006 | 2026-12-06 | T2: layout base e menu de navegação            | ⚠️     | [006](./2026-12-06_006_t2-layout-menu.md)               |
+| 007 | 2026-12-06 | Regra BEM no agente angular-frontend           | ✅     | [007](./2026-12-06_007_regra-bem-agente-frontend.md)    |
+| 008 | 2026-12-06 | Ajuste dos seletores CSS para BEM              | ✅     | [008](./2026-12-06_008_ajuste-bem-componentes.md)       |
+| 009 | 2026-12-06 | JSDoc do skip link (pularParaConteudo)         | ✅     | [009](./2026-12-06_009_jsdoc-skip-link.md)              |
