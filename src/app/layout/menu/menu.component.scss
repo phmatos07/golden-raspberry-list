@@ -1,3 +1,5 @@
+@use 'breakpoints' as bp;
+
 .menu {
   &__lista {
     display: flex;
@@ -7,7 +9,7 @@
     padding: 0.75rem 1rem;
     list-style: none;
 
-    @media (max-width: 767.98px) {
+    @include bp.mobile {
       flex-direction: row;
       gap: 1.25rem;
       padding-block: 0.5rem;

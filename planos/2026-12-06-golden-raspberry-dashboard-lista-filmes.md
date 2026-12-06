@@ -256,6 +256,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Build sem erros: inicial com 249,73 kB, dentro do budget, e lazy chunks mantidos.
   - Não foi possível comparar visualmente com os anexos: não há navegador headless no ambiente. A conferência fica para a validação humana.
   - **Ajuste BEM (log 008):** os seletores foram migrados para BEM, conforme a nova regra do agente `angular-frontend` (log 007). Menu: bloco `menu` com `menu__lista`, `menu__item`, `menu__link` e o modificador `menu__link--ativo` (substitui a classe `ativo` citada no passo 1, aplicada via `routerLinkActive`). Shell: bloco `layout` aplicado no host do `App` (`host: { class: 'layout' }`), com `layout__link-pular`, `layout__cabecalho`, `layout__titulo`, `layout__menu` (mix no `<app-menu>`) e `layout__conteudo`. O grid continua no `:host`. São 22 testes passando, e o build segue sem erros (inicial com 249,90 kB).
+  - **Breakpoint centralizado (log 010):** o `767.98px` saiu dos componentes e foi para `src/styles/_breakpoints.scss` (`$mobile-max` + mixin `mobile`), com `stylePreprocessorOptions.includePaths: ["src/styles"]` no `angular.json`. Componentes usam `@use 'breakpoints' as bp;` e `@include bp.mobile { ... }`.
 
 ### T3 — Modelos e camada de API (`FilmesApi`)
 - **Status:** 🔴 Pendente

@@ -46,3 +46,4 @@ referenciar um log apenas pelo número (ex.: "ver log 001").
 | 007 | 2026-12-06 | Regra BEM no agente angular-frontend           | ✅     | [007](./2026-12-06_007_regra-bem-agente-frontend.md)    |
 | 008 | 2026-12-06 | Ajuste dos seletores CSS para BEM              | ✅     | [008](./2026-12-06_008_ajuste-bem-componentes.md)       |
 | 009 | 2026-12-06 | JSDoc do skip link (pularParaConteudo)         | ✅     | [009](./2026-12-06_009_jsdoc-skip-link.md)              |
+| 010 | 2026-12-06 | Breakpoint mobile em variável global           | ✅     | [010](./2026-12-06_010_breakpoint-global.md)            |
