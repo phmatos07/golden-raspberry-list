@@ -1,0 +1,24 @@
+<h3 class="tabela-intervalo-produtores__titulo" [id]="idTitulo">{{ titulo() }}</h3>
+
+<table class="tabela" [attr.aria-labelledby]="idTitulo">
+  <thead>
+    <tr>
+      <th class="tabela__cabecalho" scope="col">Producer</th>
+      <th class="tabela__cabecalho" scope="col">Interval</th>
+      <th class="tabela__cabecalho" scope="col">Previous Year</th>
+      <th class="tabela__cabecalho" scope="col">Following Year</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (produtor of produtores(); track $index) {
+      <tr class="tabela__linha">
+        <td class="tabela__celula">{{ produtor.producer }}</td>
+        <td class="tabela__celula">{{ produtor.interval }}</td>
+        <td class="tabela__celula">{{ produtor.previousWin }}</td>
+        <td class="tabela__celula">{{ produtor.followingWin }}</td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<app-estado-requisicao [vazio]="produtores().length === 0" [mensagemVazio]="mensagemVazio" />

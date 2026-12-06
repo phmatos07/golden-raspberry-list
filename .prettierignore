@@ -1,0 +1,13 @@
+# Gerados pelo build/testes
+dist/
+coverage/
+.angular/
+node_modules/
+
+# Arquivos gerenciados por ferramentas
+package-lock.json
+
+# Documentação escrita à mão (tabelas e transcrições literais não devem ser reformatadas)
+logs/
+planos/
+*.md

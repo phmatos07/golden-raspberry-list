@@ -1,0 +1,25 @@
+<app-painel titulo="Top 3 studios with winners">
+  <table class="tabela">
+    <caption class="sr-only">Three studios with the most wins</caption>
+    <thead>
+      <tr>
+        <th class="tabela__cabecalho" scope="col">Name</th>
+        <th class="tabela__cabecalho" scope="col">Win Count</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (estudio of linhas(); track estudio.name) {
+        <tr class="tabela__linha">
+          <td class="tabela__celula">{{ estudio.name }}</td>
+          <td class="tabela__celula">{{ estudio.winCount }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <app-estado-requisicao
+    [carregando]="estudios.isLoading()"
+    [erro]="estudios.error()"
+    [vazio]="vazio()"
+  />
+</app-painel>

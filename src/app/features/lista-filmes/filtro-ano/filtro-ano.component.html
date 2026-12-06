@@ -1,0 +1,13 @@
+<input
+  class="campo filtro-ano__campo"
+  type="number"
+  placeholder="Filter by year"
+  aria-label="Filter by year"
+  [formField]="formularioFiltro.ano"
+  [attr.aria-invalid]="mensagemValidacao() ? true : null"
+  [attr.aria-describedby]="mensagemValidacao() ? idErroValidacao : null"
+/>
+
+@if (mensagemValidacao(); as mensagem) {
+  <p class="filtro-ano__erro-validacao" [id]="idErroValidacao">{{ mensagem }}</p>
+}

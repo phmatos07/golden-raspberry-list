@@ -1,0 +1,21 @@
+<app-painel titulo="List years with multiple winners">
+  <table class="tabela">
+    <caption class="sr-only">Years with more than one winner</caption>
+    <thead>
+      <tr>
+        <th class="tabela__cabecalho" scope="col">Year</th>
+        <th class="tabela__cabecalho" scope="col">Win Count</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (ano of linhas(); track ano.year) {
+        <tr class="tabela__linha">
+          <td class="tabela__celula">{{ ano.year }}</td>
+          <td class="tabela__celula">{{ ano.winnerCount }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <app-estado-requisicao [carregando]="anos.isLoading()" [erro]="anos.error()" [vazio]="vazio()" />
+</app-painel>

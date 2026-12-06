@@ -1,0 +1,61 @@
+<app-painel titulo="List movie winners by year">
+  <form class="vencedores-por-ano__formulario" [formRoot]="formularioBusca">
+    <div class="vencedores-por-ano__busca">
+      <label class="sr-only" [for]="idCampo">Search by year</label>
+      <input
+        class="campo vencedores-por-ano__campo"
+        type="number"
+        placeholder="Search by year"
+        [id]="idCampo"
+        [formField]="formularioBusca.ano"
+        [attr.aria-invalid]="mensagemValidacao() ? true : null"
+        [attr.aria-describedby]="mensagemValidacao() ? idErroValidacao : null"
+      />
+      <button class="botao botao--icone" type="submit" aria-label="Search">
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="currentColor"
+        >
+          <path
+            d="M11.74 10.33a6.5 6.5 0 1 0-1.41 1.41l3.98 3.97a1 1 0 0 0 1.41-1.41l-3.98-3.97ZM6.5 11a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z"
+          />
+        </svg>
+      </button>
+    </div>
+
+    @if (mensagemValidacao(); as mensagem) {
+      <p class="vencedores-por-ano__erro-validacao" [id]="idErroValidacao">{{ mensagem }}</p>
+    }
+  </form>
+
+  <table class="tabela">
+    <caption class="sr-only">Winning movies of the searched year</caption>
+    <thead>
+      <tr>
+        <th class="tabela__cabecalho" scope="col">Id</th>
+        <th class="tabela__cabecalho" scope="col">Year</th>
+        <th class="tabela__cabecalho" scope="col">Title</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (filme of linhas(); track filme.id) {
+        <tr class="tabela__linha">
+          <td class="tabela__celula">{{ filme.id }}</td>
+          <td class="tabela__celula">{{ filme.year }}</td>
+          <td class="tabela__celula">{{ filme.title }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <app-estado-requisicao
+    [carregando]="vencedores.isLoading()"
+    [erro]="vencedores.error()"
+    [vazio]="vazio()"
+    [mensagemVazio]="mensagemVazio()"
+  />
+</app-painel>

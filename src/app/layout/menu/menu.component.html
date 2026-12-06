@@ -1,0 +1,16 @@
+<nav class="menu" aria-label="Main menu">
+  <ul class="menu__lista">
+    @for (item of itensMenu; track item.rota) {
+      <li class="menu__item">
+        <a
+          class="menu__link"
+          [routerLink]="item.rota"
+          routerLinkActive="menu__link--ativo"
+          ariaCurrentWhenActive="page"
+        >
+          {{ item.rotulo }}
+        </a>
+      </li>
+    }
+  </ul>
+</nav>

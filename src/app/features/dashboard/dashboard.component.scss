@@ -1,0 +1,19 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.dashboard {
+  // Grade 2x2 do Anexo 1: cada card ocupa só a altura do próprio conteúdo.
+  &__grade {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+
+    @include bp.tablet {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

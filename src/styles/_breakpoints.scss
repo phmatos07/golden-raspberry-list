@@ -1,0 +1,29 @@
+// Pontos de quebra (breakpoints) do layout responsivo.
+//
+// São variáveis SCSS, e não variáveis CSS (--x), porque o navegador não aceita var() dentro de
+// @media. O valor é resolvido em tempo de build.
+//
+// Uso nos componentes:
+//   @use 'breakpoints' as bp;
+//   .bloco { @include bp.mobile { ... } }
+
+// Limite superior do layout mobile. O ".98" evita sobreposição com min-width: 768px em
+// navegadores que arredondam frações de pixel.
+$mobile-max: 767.98px;
+
+// Aplica o conteúdo em telas de até $mobile-max de largura.
+@mixin mobile {
+  @media (max-width: $mobile-max) {
+    @content;
+  }
+}
+
+// Limite superior do layout tablet (inclui o mobile).
+$tablet-max: 991.98px;
+
+// Aplica o conteúdo em telas de até $tablet-max de largura.
+@mixin tablet {
+  @media (max-width: $tablet-max) {
+    @content;
+  }
+}

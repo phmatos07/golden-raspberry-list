@@ -1,0 +1,10 @@
+.estado-requisicao {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  color: var(--cor-texto-secundario);
+
+  &--erro {
+    color: var(--cor-erro);
+    font-weight: 600;
+  }
+}

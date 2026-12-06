@@ -1,0 +1,37 @@
+@use 'breakpoints' as bp;
+
+.menu {
+  &__lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0.75rem 1rem;
+    list-style: none;
+
+    @include bp.mobile {
+      flex-direction: row;
+      gap: 1.25rem;
+      padding-block: 0.5rem;
+    }
+  }
+
+  &__link {
+    display: inline-block;
+    min-height: 1.5rem; // alvo de toque mínimo de 24px (WCAG 2.5.8)
+    color: var(--cor-menu-texto);
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    // O peso extra evita que o estado ativo dependa só da cor (WCAG 1.4.1).
+    &--ativo {
+      color: var(--cor-destaque);
+      font-weight: 600;
+    }
+  }
+}

@@ -1,0 +1,71 @@
+@use 'breakpoints' as bp;
+
+// Bloco "layout": classe aplicada no host do App (host: { class: 'layout' }).
+// O grid fica no :host porque é o próprio elemento hospedeiro (exceção prevista na convenção).
+:host {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    'cabecalho cabecalho'
+    'menu conteudo';
+  grid-template-columns: 190px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+
+  @include bp.mobile {
+    grid-template-areas:
+      'cabecalho'
+      'menu'
+      'conteudo';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+  }
+}
+
+.layout {
+  &__link-pular {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 10;
+    padding: 0.5rem 0.75rem;
+    background-color: var(--cor-card-fundo);
+    color: var(--cor-destaque);
+    transform: translateY(-200%);
+
+    &:focus {
+      transform: none;
+    }
+  }
+
+  &__cabecalho {
+    grid-area: cabecalho;
+    padding: 0.75rem 1.25rem;
+    background-color: var(--cor-cabecalho-fundo);
+    color: var(--cor-cabecalho-texto);
+  }
+
+  &__titulo {
+    font-size: 1rem;
+  }
+
+  &__menu {
+    display: block;
+    grid-area: menu;
+    background-color: var(--cor-menu-fundo);
+  }
+
+  &__conteudo {
+    grid-area: conteudo;
+    padding: 1.5rem;
+
+    // O foco programático do "Skip to content" não precisa de contorno no container inteiro.
+    &:focus {
+      outline: none;
+    }
+
+    @include bp.mobile {
+      padding: 1rem;
+    }
+  }
+}

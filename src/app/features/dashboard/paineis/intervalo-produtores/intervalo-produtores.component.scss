@@ -1,0 +1,6 @@
+// Espaço entre as tabelas "Maximum" e "Minimum".
+.intervalo-produtores {
+  &__grupo + &__grupo {
+    margin-top: 1.25rem;
+  }
+}
