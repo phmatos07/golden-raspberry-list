@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
@@ -12,7 +14,8 @@ describe('Rotas da aplicação', () => {
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes)],
+      // O dashboard carrega painéis que dependem de HttpClient.
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     });
 
     harness = await RouterTestingHarness.create();

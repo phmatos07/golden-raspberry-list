@@ -4,7 +4,7 @@
 | ------------ | ------------------------------------------------------------------- |
 | Data         | 2026-12-06                                                          |
 | Executor     | Claude Code (Claude Opus 5.5), seguindo o agente `angular-frontend` |
-| Status       | ⚠️ Parcial (implementado; aguarda validação humana da T4)           |
+| Status       | ✅ Concluído (T4 validada pelo humano)                              |
 | Relacionados | log 012 (T3), log 013 (environments), log 007 (regra BEM)           |
 
 ## Solicitação

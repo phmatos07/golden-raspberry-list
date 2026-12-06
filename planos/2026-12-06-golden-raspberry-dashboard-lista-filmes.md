@@ -1,7 +1,7 @@
 # Plano: Golden Raspberry Awards — Dashboard e Lista de Filmes
 
 > **Criado em:** 2026-12-06 · **Origem:** prompt (demanda do usuário + especificação da API levantada em https://challenge.outsera.tech/v3/api-docs) + anexos `planos/anexos/anexo-1-dashboard.png` e `planos/anexos/anexo-2-lista-filmes.png`
-> **Status geral:** 3/14 concluídas
+> **Status geral:** 4/14 concluídas
 
 ## Objetivo
 Entregar uma aplicação Angular com duas views (Dashboard e Lista de filmes), acessíveis por um menu, que consome a API pública `https://challenge.outsera.tech/api/movies` para exibir indicados e vencedores da categoria Pior Filme do Golden Raspberry Awards. A entrega inclui testes unitários (Jest) de todas as funcionalidades e um README com instruções para rodar o projeto.
@@ -178,8 +178,8 @@ O layout das duas views deve seguir estes anexos. Toda tarefa de UI cita o anexo
 | T1  | Limpar o shell e configurar providers e rotas lazy   | angular-frontend | 🟢 Concluído |
 | T2  | Layout base e menu de navegação                      | angular-frontend | 🟢 Concluído |
 | T3  | Modelos e camada de API (`FilmesApi`)                | angular-frontend | 🟢 Concluído |
-| T4  | Componentes compartilhados: painel e estado de requisição | angular-frontend | 🟡 Em desenvolvimento |
-| T5  | Dashboard: grade e painel "anos com múltiplos vencedores" | angular-frontend | 🔴 Pendente |
+| T4  | Componentes compartilhados: painel e estado de requisição | angular-frontend | 🟢 Concluído |
+| T5  | Dashboard: grade e painel "anos com múltiplos vencedores" | angular-frontend | 🟡 Em desenvolvimento |
 | T6  | Dashboard: painel "top 3 estúdios"                   | angular-frontend | 🔴 Pendente |
 | T7  | Dashboard: painel "intervalo entre vitórias de produtores" | angular-frontend | 🔴 Pendente |
 | T8  | Dashboard: painel "vencedores por ano" com busca     | angular-frontend | 🔴 Pendente |
@@ -315,7 +315,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - **Ajuste pós-execução (log 013), a pedido do humano:** o `InjectionToken` `API_BASE_URL` (`api-base-url.token.ts`) foi **substituído por variáveis de ambiente**. Agora existem `src/environments/environment.ts` (produção, padrão do `ng build`) e `environment.development.ts` (`ng serve`/development, via `fileReplacements` no `angular.json`), ambos com `apiBaseUrl: 'https://challenge.outsera.tech/api'` e o flag `production`. A `FilmesApi` usa `environment.apiBaseUrl`. O teste de sobrescrita do token saiu: todos os testes montam a URL a partir do `environment`, e são 31 passando. Isso substitui a premissa "URL base via `InjectionToken`" e o caminho de proxy do risco de CORS: um proxy passaria a ser `apiBaseUrl: '/api'` no environment de desenvolvimento.
 
 ### T4 — Componentes compartilhados: painel e estado de requisição
-- **Status:** 🟡 Em desenvolvimento
+- **Status:** 🟢 Concluído
 - **Responsável:** angular-frontend
 - **Depende de:** T1
 - **Contexto:** Os 4 painéis do dashboard e a lista repetem a mesma moldura (card com título) e os mesmos estados (carregando, erro, vazio). Componentes de apresentação reutilizáveis evitam duplicação e mantêm os estilos dentro do budget. O visual dos cards e das tabelas segue os **Anexos 1 e 2**: card branco com sombra leve e título em negrito; tabela com cabeçalho cinza-claro em negrito, bordas finas cinza, fonte pequena e linhas zebradas (zebra visível no Anexo 2).
@@ -354,7 +354,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Testes: `painel.component.spec.ts` (5, com host de teste) e `estado-requisicao.component.spec.ts` (11: cada estado, as mensagens do `ErroApi`, a genérica, o vazio padrão e o personalizado, e as prioridades). No total, 47 testes passando, com 100% de cobertura em `src/app/shared`. `tsc --noEmit` sem erros. Build sem erros: `styles.css` com 2,28 kB e inicial com 251,28 kB.
 
 ### T5 — Dashboard: grade e painel "anos com múltiplos vencedores"
-- **Status:** 🔴 Pendente
+- **Status:** 🟡 Em desenvolvimento
 - **Responsável:** angular-frontend
 - **Depende de:** T2, T3, T4
 - **Contexto:** Primeira fatia vertical do dashboard. Define a grade 2x2 dos painéis e o padrão painel = componente + serviço provido no componente + `rxResource`, que será repetido em T6–T8. Referência visual: **Anexo 1**, card do canto superior esquerdo ("List years with multiple winners").
@@ -368,12 +368,29 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
      - componente: com `HttpTestingController` (ou `FilmesApi` mockado), renderiza 3 linhas com os dados de exemplo `[{year:1986,winnerCount:2},{year:1990,winnerCount:2},{year:2015,winnerCount:2}]`; exibe carregando antes da resposta; exibe erro em falha; exibe vazio com lista vazia;
      - dashboard: contém `app-anos-multiplos-vencedores`.
 - **Critérios de aceite:**
-  - [ ] Card com título "List years with multiple winners" e tabela **Year | Win Count**, como no Anexo 1.
-  - [ ] Estados de carregando, erro e vazio funcionando.
-  - [ ] Grade 2x2 do Anexo 1 pronta para os 4 painéis e responsiva.
-  - [ ] `npm test` passa.
+  - [x] Card com título "List years with multiple winners" e tabela **Year | Win Count**, como no Anexo 1. _Estrutura testada; conferência visual pendente._
+  - [x] Estados de carregando, erro e vazio funcionando.
+  - [x] Grade 2x2 do Anexo 1 pronta para os 4 painéis e responsiva.
+  - [x] `npm test` passa. _58/58 após o ajuste do spec do estado vazio feito pelo usuário._
 - **Como validar:** `npm test -- src/app/features/dashboard`; `npm start`, abrir `/dashboard` e conferir a tabela (1986, 1990, 2015 com 2 vitórias cada, conforme API atual).
-- **Notas de execução:** _(preenchido pelo executor)_
+- **Notas de execução:**
+  - Executado em 2026-12-06 (log 015).
+  - `DashboardComponent`:
+    - template e estilo em arquivos (`.html`/`.scss`, como listado no plano) e bloco BEM `dashboard` no host;
+    - `<h1 class="sr-only">Dashboard</h1>`;
+    - `.dashboard__grade` com `repeat(2, minmax(0, 1fr))`, `gap` e `align-items: start`; uma coluna abaixo de 992 px.
+  - Novo breakpoint `$tablet-max: 991.98px` + mixin `tablet` em `src/styles/_breakpoints.scss`, como previsto no log 010.
+  - `AnosMultiplosVencedoresService`: `@Service({ autoProvided: false })`, provido em `providers` do componente, com `anos = rxResource({ stream: () => filmesApi.listarAnosComMultiplosVencedores() })`.
+  - `AnosMultiplosVencedoresComponent`:
+    - `<app-painel>` + `<table class="tabela">` com `<caption class="sr-only">`, `th scope="col"` e classes `tabela__cabecalho`, `tabela__linha` e `tabela__celula`;
+    - `<app-estado-requisicao>` ligado a `isLoading()`, `error()` e `vazio`;
+    - `linhas`/`vazio` são `computed()` com `hasValue()`, porque `value()` lança exceção no estado de erro;
+    - o cabeçalho da tabela aparece sempre, como no Anexo 1.
+  - Conferido em `node_modules`: o resource repassa o `HttpErrorResponse` sem embrulhar (é "error-like"), então a mensagem do `ErroApi` chega ao `EstadoRequisicaoComponent`. Há um teste cobrindo isso.
+  - `app.routes.spec.ts` passou a prover `HttpClient` (+ testing), porque `/dashboard` agora renderiza um painel que usa a `FilmesApi`.
+  - **Environments (pendência do log 013) verificados:** com a `FilmesApi` em uso, o bundle de desenvolvimento contém `production: false` e o de produção `production: !0`.
+  - **Falha preexistente, para decisão humana:** no commit da T4, o padrão de `mensagemVazio` do `EstadoRequisicaoComponent` passou a ser `'Nenhum dado encontrado'`, mas o spec da T4 ainda espera `'No data found'`. O teste "Deve exibir a mensagem de vazio padrão quando vazio" falha com ou sem a T5. A premissa do plano é ter os textos da interface em inglês. Não foi alterado: decidir entre voltar o texto ou atualizar o spec. O teste do painel da T5 verifica só a classe `estado-requisicao--vazio`.
+  - Testes: serviço (2), componente (7: título e cabeçalho, carregando, 3 linhas, erro genérico, erro com `ErroApi`, vazio) e dashboard (4). Suíte com 58 testes, 57 passando e 1 com a falha preexistente acima; 100% de cobertura em `src/app/features/dashboard`. `tsc` sem erros. Build sem erros: chunk `dashboard-routes` com 5,89 kB e inicial com 264,33 kB.
 
 ### T6 — Dashboard: painel "top 3 estúdios"
 - **Status:** 🔴 Pendente

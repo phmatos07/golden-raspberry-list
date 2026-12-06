@@ -17,3 +17,13 @@ $mobile-max: 767.98px;
     @content;
   }
 }
+
+// Limite superior do layout tablet (inclui o mobile).
+$tablet-max: 991.98px;
+
+// Aplica o conteúdo em telas de até $tablet-max de largura.
+@mixin tablet {
+  @media (max-width: $tablet-max) {
+    @content;
+  }
+}

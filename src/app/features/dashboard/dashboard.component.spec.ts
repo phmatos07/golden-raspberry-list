@@ -1,15 +1,25 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { FilmesApi } from '../../api/filmes.api';
 import { DashboardComponent } from './dashboard.component';
 
 describe(`${DashboardComponent.name}`, () => {
   let fixture: ComponentFixture<DashboardComponent>;
+  let elemento: HTMLElement;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DashboardComponent],
+      providers: [
+        {
+          provide: FilmesApi,
+          useValue: { listarAnosComMultiplosVencedores: jest.fn(() => of([])) },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DashboardComponent);
+    elemento = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
   });
 
@@ -17,9 +27,20 @@ describe(`${DashboardComponent.name}`, () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('Deve exibir o título "Dashboard"', () => {
-    const titulo = (fixture.nativeElement as HTMLElement).querySelector('h1');
+  it('Deve ter o título "Dashboard" visível apenas para leitores de tela', () => {
+    const titulo = elemento.querySelector('h1');
 
     expect(titulo?.textContent?.trim()).toBe('Dashboard');
+    expect(titulo?.classList).toContain('sr-only');
+  });
+
+  it('Deve aplicar a classe do bloco BEM "dashboard" no elemento hospedeiro', () => {
+    expect(elemento.classList).toContain('dashboard');
+  });
+
+  it('Deve conter o painel de anos com múltiplos vencedores na grade', () => {
+    expect(
+      elemento.querySelector('.dashboard__grade > app-anos-multiplos-vencedores'),
+    ).not.toBeNull();
   });
 });
