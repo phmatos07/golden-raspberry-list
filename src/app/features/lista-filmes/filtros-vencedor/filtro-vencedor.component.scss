@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+.filtro-vencedor {
+  &__campo {
+    font-weight: 400;
+    text-align: center;
+    cursor: pointer;
+  }
+}

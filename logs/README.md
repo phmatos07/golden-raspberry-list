@@ -57,4 +57,5 @@ referenciar um log apenas pelo número (ex.: "ver log 001").
 | 018 | 2026-12-06 | T7: painel intervalo entre vitórias de produtores | ✅  | [018](./2026-12-06_018_t7-dashboard-intervalo-produtores.md) |
 | 019 | 2026-12-06 | T8: painel vencedores por ano com busca        | ✅     | [019](./2026-12-06_019_t8-dashboard-vencedores-por-ano.md) |
 | 020 | 2026-12-06 | Mensagens de erro e vazio traduzidas para inglês | ✅   | [020](./2026-12-06_020_mensagens-em-ingles.md)          |
-| 021 | 2026-12-06 | T9: componente compartilhado de paginação      | ⚠️     | [021](./2026-12-06_021_t9-componente-paginacao.md)      |
+| 021 | 2026-12-06 | T9: componente compartilhado de paginação      | ✅     | [021](./2026-12-06_021_t9-componente-paginacao.md)      |
+| 022 | 2026-12-06 | T10 e T11: lista paginada com filtros          | ⚠️     | [022](./2026-12-06_022_t10-t11-lista-filmes.md)         |

@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+
+.lista-filmes {
+  // Quatro colunas de mesma largura, como no Anexo 2.
+  &__tabela {
+    table-layout: fixed;
+  }
+
+  // Segunda linha do cabeçalho, que recebe os filtros (Anexo 2).
+  &__celula-filtro {
+    padding: 0.25rem 0.375rem;
+    vertical-align: top;
+  }
+}

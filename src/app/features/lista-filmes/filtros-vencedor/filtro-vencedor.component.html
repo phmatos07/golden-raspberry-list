@@ -1,0 +1,11 @@
+<select
+  class="campo filtro-vencedor__campo"
+  aria-label="Filter by winner"
+  (change)="selecionar($event)"
+>
+  @for (opcao of opcoes; track opcao.valor) {
+    <option [value]="opcao.valor" [selected]="opcao.valor === valorPadrao">
+      {{ opcao.rotulo }}
+    </option>
+  }
+</select>

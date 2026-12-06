@@ -1,7 +1,7 @@
 # Plano: Golden Raspberry Awards — Dashboard e Lista de Filmes
 
 > **Criado em:** 2026-12-06 · **Origem:** prompt (demanda do usuário + especificação da API levantada em https://challenge.outsera.tech/v3/api-docs) + anexos `planos/anexos/anexo-1-dashboard.png` e `planos/anexos/anexo-2-lista-filmes.png`
-> **Status geral:** 8/14 concluídas
+> **Status geral:** 9/14 concluídas
 
 ## Objetivo
 Entregar uma aplicação Angular com duas views (Dashboard e Lista de filmes), acessíveis por um menu, que consome a API pública `https://challenge.outsera.tech/api/movies` para exibir indicados e vencedores da categoria Pior Filme do Golden Raspberry Awards. A entrega inclui testes unitários (Jest) de todas as funcionalidades e um README com instruções para rodar o projeto.
@@ -183,9 +183,9 @@ O layout das duas views deve seguir estes anexos. Toda tarefa de UI cita o anexo
 | T6  | Dashboard: painel "top 3 estúdios"                   | angular-frontend | 🟢 Concluído |
 | T7  | Dashboard: painel "intervalo entre vitórias de produtores" | angular-frontend | 🟢 Concluído |
 | T8  | Dashboard: painel "vencedores por ano" com busca     | angular-frontend | 🟢 Concluído |
-| T9  | Componente compartilhado de paginação                | angular-frontend | 🟡 Em desenvolvimento |
-| T10 | Lista de filmes: tabela paginada                     | angular-frontend | 🔴 Pendente |
-| T11 | Lista de filmes: filtros por ano e por vencedor      | angular-frontend | 🔴 Pendente |
+| T9  | Componente compartilhado de paginação                | angular-frontend | 🟢 Concluído |
+| T10 | Lista de filmes: tabela paginada                     | angular-frontend | 🟡 Em desenvolvimento |
+| T11 | Lista de filmes: filtros por ano e por vencedor      | angular-frontend | 🟡 Em desenvolvimento |
 | T12 | Acabamento: responsividade, acessibilidade e cobertura | angular-frontend | 🔴 Pendente |
 | T13 | README com instruções do projeto                     | angular-frontend | 🔴 Pendente |
 | T14 | Conferência final contra os Anexos 1 e 2 e os requisitos | humano       | 🔴 Pendente |
@@ -522,7 +522,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
     - Import do spec da tabela corrigido para a subpasta. `tsc` do spec sem erros; suíte com 105/105.
 
 ### T9 — Componente compartilhado de paginação
-- **Status:** 🟡 Em desenvolvimento
+- **Status:** 🟢 Concluído
 - **Responsável:** angular-frontend
 - **Depende de:** T4
 - **Contexto:** A lista de filmes tem paginação no servidor (`page` 0-based). O componente de paginação é só de apresentação: recebe a página atual e o total e emite a página escolhida. Referência visual: **Anexo 2**, rodapé da tabela. Os controles ficam centralizados numa faixa cinza-clara, nesta ordem: primeira (⏮), anterior (◀), números em janela de 5 (página atual com fundo azul e texto branco, as demais em texto cinza simples), próxima (▶) e última (⏭).
@@ -563,7 +563,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Resultados: suíte com 126/126 testes; 100% de cobertura no componente; `tsc` (app e spec) e build sem erros. O componente ainda não está em uso, então não entra no bundle até a T10.
 
 ### T10 — Lista de filmes: tabela paginada
-- **Status:** 🔴 Pendente
+- **Status:** 🟡 Em desenvolvimento
 - **Responsável:** angular-frontend
 - **Depende de:** T3, T4, T9
 - **Contexto:** Substitui a página provisória de `/lista` pela listagem real, paginada no servidor com 15 itens por página. Os filtros entram na T11, então o estado já deve prever `year` e `winner`, e o `<thead>` já deve ter a estrutura de duas linhas que vai receber os filtros. Referência visual: **Anexo 2**.
@@ -576,16 +576,30 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
      - serviço: filtro inicial `{ page: 0, size: 15 }`; `irParaPagina(2)` atualiza o filtro; `totalPaginas` derivado da resposta;
      - componente: cabeçalhos ID/Year/Title/Winner?; primeira requisição com `page=0&size=15`; renderiza 15 linhas com "Yes"/"No"; paginação renderizada no rodapé; clicar na página 2 dispara `page=1`; carregando/erro/vazio.
 - **Critérios de aceite:**
-  - [ ] Título "List movies" e tabela **ID | Year | Title | Winner?** com linhas zebradas e paginação no rodapé, como no Anexo 2.
-  - [ ] 15 itens por página.
-  - [ ] Paginação no servidor funcionando (206 filmes → 14 páginas, conforme API atual).
-  - [ ] Estados de carregando, erro e vazio.
-  - [ ] `npm test` passa.
+  - [x] Título "List movies" e tabela **ID | Year | Title | Winner?** com linhas zebradas e paginação no rodapé, como no Anexo 2. _Estrutura testada; conferência visual pendente._
+  - [x] 15 itens por página.
+  - [x] Paginação no servidor funcionando (206 filmes → 14 páginas, conforme API atual).
+  - [x] Estados de carregando, erro e vazio.
+  - [x] `npm test` passa.
 - **Como validar:** `npm test -- lista-filmes`; `npm start`, abrir `/lista`, comparar com o Anexo 2 (primeira página começa em "1 · 1980 · Can't Stop the Music · Yes", conforme API atual), navegar entre páginas e conferir na aba Network os parâmetros `page` e `size`.
-- **Notas de execução:** _(preenchido pelo executor)_
+- **Notas de execução:**
+  - Executado em 2026-12-06 junto com a T11, **a pedido do humano** (log 022). O protocolo prevê uma tarefa por vez; as duas ficam 🟡 até a validação.
+  - `TAMANHO_PAGINA_FILMES = 15` em `lista-filmes.const.ts`.
+  - `ListaFilmesService` (`@Service({ autoProvided: false })`, provido no componente):
+    - signals `pagina`, `ano` e `vencedor`; `filtro` computado; `filmes = rxResource({ params: filtro, stream })`; `irParaPagina`.
+    - **Decisão:** o plano previa `totalPaginas = filmes.value()?.totalPages`. Como o resource fica sem valor enquanto a próxima página carrega, a tabela e a paginação sumiriam a cada troca. Por isso foi criado `paginaExibida` (`linkedSignal`), que guarda a última página recebida e é limpo em caso de erro; `totalPaginas` e as linhas vêm dele.
+  - `ListaFilmesComponent`, com template e estilo em arquivos próprios:
+    - `<section class="painel">` com `<h1 class="painel__titulo">List movies</h1>`, único `h1` da página. Não foi usado o `app-painel`, porque ele gera `h2`;
+    - tabela `table-layout: fixed` (4 colunas iguais, como no Anexo 2), cabeçalhos centralizados e `<caption class="sr-only">`;
+    - `<thead>` de duas linhas: ID e Title com `rowspan="2"`; a segunda linha tem as células dos filtros sob Year e Winner?;
+    - Winner? exibido como "Yes"/"No", linhas zebradas pelo `.tabela__linha`;
+    - `app-paginacao` logo abaixo da tabela, como faixa de rodapé (a borda superior é a da tabela), ligado a `pagina()`/`totalPaginas()`/`irParaPagina`;
+    - `app-estado-requisicao` com "No movies found" no vazio; o vazio só aparece quando a carga termina.
+  - API atual: 206 filmes, 14 páginas; o primeiro item é "1 · 1980 · Can't Stop the Music · Yes".
+  - Testes: serviço (filtro inicial, total de páginas, `irParaPagina`, página mantida durante a carga e limpa no erro) e componente (h1 único, cabeçalho de 2 linhas com `rowspan`, primeira requisição `page=0&size=15`, carregando, 15 linhas com Yes/No, paginação logo após a tabela, página 2 → `page=1` mantendo as linhas até a resposta, erro, vazio sem paginação).
 
 ### T11 — Lista de filmes: filtros por ano e por vencedor
-- **Status:** 🔴 Pendente
+- **Status:** 🟡 Em desenvolvimento
 - **Responsável:** angular-frontend
 - **Depende de:** T10
 - **Contexto:** A demanda exige dois filtros na lista: por ano e por vencedor. A API aceita `year` e `winner` opcionais em `/movies`. Ao mudar filtro, a paginação volta para a primeira página. Referência visual: **Anexo 2**. Os filtros ficam **dentro do cabeçalho da tabela**, na segunda linha do `<thead>` criada na T10: sob "Year", um input de largura total com placeholder "Filter by year"; sob "Winner?", um select de largura total com valor padrão "Yes/No".
@@ -603,14 +617,32 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
      - `FiltroVencedorComponent`: opções "Yes/No", "Yes", "No" nessa ordem, com "Yes/No" como padrão; a mudança emite o enum correto;
      - lista: os filtros são renderizados dentro do `<thead>` (sob Year e Winner?); com filtros aplicados, a requisição inclui `year`/`winner` corretos e `page=0`; com "Yes/No", o parâmetro `winner` não é enviado; combinação ano + vencedor.
 - **Critérios de aceite:**
-  - [ ] Filtros dentro do cabeçalho da tabela, sob "Year" ("Filter by year") e sob "Winner?" (select "Yes/No"), como no Anexo 2.
-  - [ ] Filtro por ano e por vencedor funcionam isolados e combinados.
-  - [ ] Mudar filtro volta para a página 1 (page=0).
-  - [ ] Parâmetros opcionais omitidos quando não filtrados.
-  - [ ] Campos com nome acessível (`aria-label` ou label oculto) e validação acessível.
-  - [ ] `npm test` passa.
+  - [x] Filtros dentro do cabeçalho da tabela, sob "Year" ("Filter by year") e sob "Winner?" (select "Yes/No"), como no Anexo 2. _Estrutura testada; conferência visual pendente._
+  - [x] Filtro por ano e por vencedor funcionam isolados e combinados.
+  - [x] Mudar filtro volta para a página 1 (page=0).
+  - [x] Parâmetros opcionais omitidos quando não filtrados.
+  - [x] Campos com nome acessível (`aria-label` ou label oculto) e validação acessível.
+  - [x] `npm test` passa.
 - **Como validar:** `npm test -- lista-filmes`; `npm start`, comparar o cabeçalho da tabela com o Anexo 2; em `/lista` filtrar ano 1990 (poucos resultados, uma página), vencedor "Yes", combinação 1990 + "Yes" (dois filmes), limpar filtros; conferir na aba Network os parâmetros enviados.
-- **Notas de execução:** _(preenchido pelo executor)_
+- **Notas de execução:**
+  - Executado em 2026-12-06 junto com a T10, **a pedido do humano** (log 022).
+  - `FiltroVencedorEnum` em `src/app/features/lista-filmes/filtro-vencedor.enum.ts`.
+  - `ListaFilmesService`: `filtrarPorAno`, `filtrarPorVencedor` (ambos zeram a página) e `converterFiltroVencedor` (TODOS → `undefined`, SIM → `true`, NAO → `false`). A `FilmesApi` omite `year`/`winner` indefinidos.
+  - Pasta `filtros-filmes/`:
+    - `filtros-filmes.const.ts`: `DEBOUNCE_FILTRO_ANO_MS = 400` e `OPCOES_FILTRO_VENCEDOR`; interface `OpcaoFiltroVencedor`.
+    - `FiltroAnoComponent`: `<input type="number">` com placeholder e `aria-label` "Filter by year", via Signal Forms (`form` + `validate`: vazio é válido; preenchido, precisa ser inteiro de 4 dígitos, "Enter a 4-digit year.").
+      - O output `anoAlteradoEmitter` usa `outputFromObservable(toObservable(valor).pipe(debounceTime(400), filter(válido), map, startWith(undefined), distinctUntilChanged(), skip(1)))`. Assim, limpar o campo emite `undefined` só se havia filtro, e o mesmo ano não é emitido duas vezes.
+      - Mensagem de validação exibida enquanto o valor é inválido (não há botão de envio), ligada por `aria-describedby`, com `aria-invalid`.
+    - `FiltroVencedorComponent`: `<select>` com `aria-label="Filter by winner"` e opções "Yes/No" (padrão), "Yes" e "No"; `vencedorAlteradoEmitter` emite no `change`.
+  - Na lista, os filtros ficam na segunda linha do `<thead>`, sob Year e Winner?, ligados a `filtrarPorAno`/`filtrarPorVencedor`.
+  - API atual: 1990 + "Yes" → 2 filmes ("The Adventures of Ford Fairlane", "Ghosts Can't Do It"); ano sem filmes → página vazia com `totalPages: 0`.
+  - Testes:
+    - serviço: filtros zeram a página, ano removido com `undefined`, combinação ano + vencedor e conversão do enum (3 casos);
+    - `FiltroAnoComponent` (com `jest.useFakeTimers()`): placeholder e `aria-label`, sem emissão inicial, debounce de 400 ms, só o último valor na digitação rápida, 3 casos inválidos sem emissão e com validação acessível, limpar emite `undefined`, sem repetir o mesmo ano;
+    - `FiltroVencedorComponent`: nome acessível, opções na ordem, "Yes/No" padrão e emissão dos 3 valores;
+    - lista: filtros na segunda linha do `thead`; "Yes" → `winner=true&page=0` (saindo da página 3); "No" → `winner=false`; "Yes/No" omite `winner`; ano → `year=1990&page=0` após o debounce; ano + vencedor combinados.
+  - Nos testes de filtro da lista, os timers falsos são ligados antes de criar o componente, porque o `debounceTime` reaproveita o timer agendado na criação; e o `whenStable` é trocado por `jest.advanceTimersByTimeAsync(0)`, porque não conclui com timers falsos.
+  - Resultados (T10 + T11): suíte com 169/169 testes; 100% de cobertura em `src/app/features/lista-filmes`; `tsc` (app e spec) e build sem erros. Chunks: `lista-filmes-routes` com 10,52 kB e `dashboard-routes` com 11,24 kB; inicial com 286,85 kB. O Signal Forms, agora usado nas duas rotas, saiu dos chunks lazy e foi para um chunk compartilhado carregado no início (+11 kB no inicial).
 
 ### T12 — Acabamento: responsividade, acessibilidade e cobertura
 - **Status:** 🔴 Pendente
