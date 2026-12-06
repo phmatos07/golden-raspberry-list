@@ -1,0 +1,16 @@
+<app-painel titulo="Producers with longest and shortest interval between wins">
+  @if (intervalos.hasValue()) {
+    <app-tabela-intervalo-produtores
+      class="intervalo-produtores__grupo"
+      titulo="Maximum"
+      [produtores]="intervalos.value().max"
+    />
+    <app-tabela-intervalo-produtores
+      class="intervalo-produtores__grupo"
+      titulo="Minimum"
+      [produtores]="intervalos.value().min"
+    />
+  }
+
+  <app-estado-requisicao [carregando]="intervalos.isLoading()" [erro]="intervalos.error()" />
+</app-painel>

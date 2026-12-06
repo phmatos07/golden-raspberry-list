@@ -16,6 +16,7 @@ describe(`${DashboardComponent.name}`, () => {
           useValue: {
             listarAnosComMultiplosVencedores: jest.fn(() => of([])),
             listarEstudiosComVitorias: jest.fn(() => of([])),
+            buscarIntervaloPremiosProdutores: jest.fn(() => of({ min: [], max: [] })),
           },
         },
       ],
@@ -51,5 +52,11 @@ describe(`${DashboardComponent.name}`, () => {
     const paineis = Array.from(elemento.querySelectorAll('.dashboard__grade > *'));
 
     expect(paineis[1]?.tagName.toLowerCase()).toBe('app-top-estudios');
+  });
+
+  it('Deve conter o painel de intervalo entre vitórias de produtores na terceira posição da grade', () => {
+    const paineis = Array.from(elemento.querySelectorAll('.dashboard__grade > *'));
+
+    expect(paineis[2]?.tagName.toLowerCase()).toBe('app-intervalo-produtores');
   });
 });

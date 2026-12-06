@@ -1,7 +1,7 @@
 # Plano: Golden Raspberry Awards — Dashboard e Lista de Filmes
 
 > **Criado em:** 2026-12-06 · **Origem:** prompt (demanda do usuário + especificação da API levantada em https://challenge.outsera.tech/v3/api-docs) + anexos `planos/anexos/anexo-1-dashboard.png` e `planos/anexos/anexo-2-lista-filmes.png`
-> **Status geral:** 5/14 concluídas
+> **Status geral:** 6/14 concluídas
 
 ## Objetivo
 Entregar uma aplicação Angular com duas views (Dashboard e Lista de filmes), acessíveis por um menu, que consome a API pública `https://challenge.outsera.tech/api/movies` para exibir indicados e vencedores da categoria Pior Filme do Golden Raspberry Awards. A entrega inclui testes unitários (Jest) de todas as funcionalidades e um README com instruções para rodar o projeto.
@@ -180,8 +180,8 @@ O layout das duas views deve seguir estes anexos. Toda tarefa de UI cita o anexo
 | T3  | Modelos e camada de API (`FilmesApi`)                | angular-frontend | 🟢 Concluído |
 | T4  | Componentes compartilhados: painel e estado de requisição | angular-frontend | 🟢 Concluído |
 | T5  | Dashboard: grade e painel "anos com múltiplos vencedores" | angular-frontend | 🟢 Concluído |
-| T6  | Dashboard: painel "top 3 estúdios"                   | angular-frontend | 🟡 Em desenvolvimento |
-| T7  | Dashboard: painel "intervalo entre vitórias de produtores" | angular-frontend | 🔴 Pendente |
+| T6  | Dashboard: painel "top 3 estúdios"                   | angular-frontend | 🟢 Concluído |
+| T7  | Dashboard: painel "intervalo entre vitórias de produtores" | angular-frontend | 🟡 Em desenvolvimento |
 | T8  | Dashboard: painel "vencedores por ano" com busca     | angular-frontend | 🔴 Pendente |
 | T9  | Componente compartilhado de paginação                | angular-frontend | 🔴 Pendente |
 | T10 | Lista de filmes: tabela paginada                     | angular-frontend | 🔴 Pendente |
@@ -393,7 +393,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Testes: serviço (2), componente (7: título e cabeçalho, carregando, 3 linhas, erro genérico, erro com `ErroApi`, vazio) e dashboard (4). Suíte com 58 testes, 57 passando e 1 com a falha preexistente acima; 100% de cobertura em `src/app/features/dashboard`. `tsc` sem erros. Build sem erros: chunk `dashboard-routes` com 5,89 kB e inicial com 264,33 kB.
 
 ### T6 — Dashboard: painel "top 3 estúdios"
-- **Status:** 🟡 Em desenvolvimento
+- **Status:** 🟢 Concluído
 - **Responsável:** angular-frontend
 - **Depende de:** T5
 - **Contexto:** A API `studiosWithWinCount` devolve todos os estúdios; o requisito pede só os três com mais vitórias. A regra (ordenar desc por `winCount` e pegar 3) fica no serviço do painel, como função pura testável. Referência visual: **Anexo 1**, card do canto superior direito ("Top 3 studios with winners": Columbia Pictures 6, Paramount Pictures 6, Warner Bros. 5).
@@ -426,7 +426,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - **API atual difere do Anexo 1:** hoje ela retorna Columbia Pictures **7**, Paramount Pictures 6 e Warner Bros. 5. O Anexo 1 mostra Columbia com 6. A ordem é a mesma; o número na tela segue a API.
 
 ### T7 — Dashboard: painel "intervalo entre vitórias de produtores"
-- **Status:** 🔴 Pendente
+- **Status:** 🟡 Em desenvolvimento
 - **Responsável:** angular-frontend
 - **Depende de:** T5
 - **Contexto:** O endpoint `maxMinWinIntervalForProducers` devolve `{ min: [...], max: [...] }`. O requisito pede tabelas com o maior e o menor intervalo; podem existir vários produtores em cada grupo. Referência visual: **Anexo 1**, card do canto inferior esquerdo. Os subtítulos "Maximum" e "Minimum" aparecem em fonte maior e sem negrito, cada um acima da sua tabela.
@@ -438,11 +438,31 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   4. Incluir o painel na grade do dashboard (posição 3).
   5. Testes: tabela renderiza N linhas e os 4 valores corretos; vazio; componente exibe as duas tabelas com dados de exemplo (`max`: Matthew Vaughn, 13, 2002, 2015; `min`: Joel Silver, 1, 1990, 1991), incluindo caso com 2 produtores no mesmo grupo; carregando/erro; dashboard contém `app-intervalo-produtores`.
 - **Critérios de aceite:**
-  - [ ] Card "Producers with longest and shortest interval between wins" com os subtítulos "Maximum" e "Minimum" e duas tabelas **Producer | Interval | Previous Year | Following Year**, como no Anexo 1.
-  - [ ] Todos os produtores de cada grupo exibidos.
-  - [ ] `npm test` passa.
+  - [x] Card "Producers with longest and shortest interval between wins" com os subtítulos "Maximum" e "Minimum" e duas tabelas **Producer | Interval | Previous Year | Following Year**, como no Anexo 1. _Estrutura testada; conferência visual pendente._
+  - [x] Todos os produtores de cada grupo exibidos.
+  - [x] `npm test` passa.
 - **Como validar:** `npm test -- intervalo-produtores`; `npm start`, conferir o painel no `/dashboard`.
-- **Notas de execução:** _(preenchido pelo executor)_
+- **Notas de execução:**
+  - Executado em 2026-12-06 (log 018).
+  - `IntervaloProdutoresService`: `@Service({ autoProvided: false })`, provido no componente, com `intervalos = rxResource(...)`.
+  - `TabelaIntervaloProdutoresComponent`: só apresentação; template e estilo em arquivos próprios.
+    - Bloco BEM `tabela-intervalo-produtores` no host.
+    - Subtítulo `__titulo` em `<h3>` com 1,125rem e `font-weight: 400`, como no Anexo 1.
+    - A tabela usa `aria-labelledby` apontando para o `<h3>`, com id único por instância, em vez de uma `<caption>` repetindo o texto.
+    - Lista vazia: reutiliza o `app-estado-requisicao` com "No producers found".
+    - `track $index`, porque o mesmo produtor pode aparecer mais de uma vez num grupo.
+  - `IntervaloProdutoresComponent`: painel com o título do Anexo 1.
+    - As duas tabelas ("Maximum" com `max`, "Minimum" com `min`) só aparecem com dados (`hasValue()`).
+    - Carregando e erro usam o `app-estado-requisicao` do painel.
+    - Espaço entre as tabelas com `.intervalo-produtores__grupo + .intervalo-produtores__grupo`.
+  - Painel incluído na posição 3 da grade do dashboard.
+  - Testes:
+    - serviço (2);
+    - tabela (7): subtítulo e `aria-labelledby`, colunas, linhas com os 4 valores, vazio e ids únicos;
+    - painel (6): título, carregando, duas tabelas com os dados de exemplo, empate com 2 produtores no mesmo grupo e erro;
+    - dashboard (+1): posição 3.
+  - Resultados: 88/88 testes passando; 100% de cobertura em `src/app/features/dashboard`; `tsc` sem erros; build sem erros (`dashboard-routes` com 10,08 kB; inicial com 264,37 kB).
+  - A API atual retorna exatamente os dados do Anexo 1: `max` Matthew Vaughn (13, 2002, 2015) e `min` Joel Silver (1, 1990, 1991).
 
 ### T8 — Dashboard: painel "vencedores por ano" com busca
 - **Status:** 🔴 Pendente

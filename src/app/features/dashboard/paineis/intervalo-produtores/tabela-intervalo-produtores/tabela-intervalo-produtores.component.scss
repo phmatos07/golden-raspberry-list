@@ -1,0 +1,12 @@
+:host {
+  display: block;
+}
+
+// Subtítulo do Anexo 1: maior que o texto da tabela e sem negrito.
+.tabela-intervalo-produtores {
+  &__titulo {
+    margin: 0 0 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 400;
+  }
+}
