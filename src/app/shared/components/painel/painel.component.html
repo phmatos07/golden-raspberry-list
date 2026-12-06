@@ -1,0 +1,6 @@
+<section class="painel" [attr.aria-labelledby]="idTitulo">
+  <h2 class="painel__titulo" [id]="idTitulo">{{ titulo() }}</h2>
+  <div class="painel__corpo">
+    <ng-content />
+  </div>
+</section>

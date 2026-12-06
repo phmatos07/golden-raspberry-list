@@ -1,7 +1,7 @@
 # Plano: Golden Raspberry Awards — Dashboard e Lista de Filmes
 
 > **Criado em:** 2026-12-06 · **Origem:** prompt (demanda do usuário + especificação da API levantada em https://challenge.outsera.tech/v3/api-docs) + anexos `planos/anexos/anexo-1-dashboard.png` e `planos/anexos/anexo-2-lista-filmes.png`
-> **Status geral:** 2/14 concluídas
+> **Status geral:** 3/14 concluídas
 
 ## Objetivo
 Entregar uma aplicação Angular com duas views (Dashboard e Lista de filmes), acessíveis por um menu, que consome a API pública `https://challenge.outsera.tech/api/movies` para exibir indicados e vencedores da categoria Pior Filme do Golden Raspberry Awards. A entrega inclui testes unitários (Jest) de todas as funcionalidades e um README com instruções para rodar o projeto.
@@ -177,8 +177,8 @@ O layout das duas views deve seguir estes anexos. Toda tarefa de UI cita o anexo
 |-----|------------------------------------------------------|------------------|--------------|
 | T1  | Limpar o shell e configurar providers e rotas lazy   | angular-frontend | 🟢 Concluído |
 | T2  | Layout base e menu de navegação                      | angular-frontend | 🟢 Concluído |
-| T3  | Modelos e camada de API (`FilmesApi`)                | angular-frontend | 🟡 Em desenvolvimento |
-| T4  | Componentes compartilhados: painel e estado de requisição | angular-frontend | 🔴 Pendente |
+| T3  | Modelos e camada de API (`FilmesApi`)                | angular-frontend | 🟢 Concluído |
+| T4  | Componentes compartilhados: painel e estado de requisição | angular-frontend | 🟡 Em desenvolvimento |
 | T5  | Dashboard: grade e painel "anos com múltiplos vencedores" | angular-frontend | 🔴 Pendente |
 | T6  | Dashboard: painel "top 3 estúdios"                   | angular-frontend | 🔴 Pendente |
 | T7  | Dashboard: painel "intervalo entre vitórias de produtores" | angular-frontend | 🔴 Pendente |
@@ -259,7 +259,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - **Breakpoint centralizado (log 010):** o `767.98px` saiu dos componentes e foi para `src/styles/_breakpoints.scss` (`$mobile-max` + mixin `mobile`), com `stylePreprocessorOptions.includePaths: ["src/styles"]` no `angular.json`. Componentes usam `@use 'breakpoints' as bp;` e `@include bp.mobile { ... }`.
 
 ### T3 — Modelos e camada de API (`FilmesApi`)
-- **Status:** 🟡 Em desenvolvimento
+- **Status:** 🟢 Concluído
 - **Responsável:** angular-frontend
 - **Depende de:** T1
 - **Contexto:** Todas as telas consomem `https://challenge.outsera.tech/api/movies`. Centralizar o acesso num serviço (`FilmesApi`) isola o formato da API do resto do app (padrão Adapter) e facilita os testes. Como é usado por dashboard e lista, fica em `src/app/api/` (regra de serviço global da skill de convenções).
@@ -315,7 +315,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - **Ajuste pós-execução (log 013), a pedido do humano:** o `InjectionToken` `API_BASE_URL` (`api-base-url.token.ts`) foi **substituído por variáveis de ambiente**. Agora existem `src/environments/environment.ts` (produção, padrão do `ng build`) e `environment.development.ts` (`ng serve`/development, via `fileReplacements` no `angular.json`), ambos com `apiBaseUrl: 'https://challenge.outsera.tech/api'` e o flag `production`. A `FilmesApi` usa `environment.apiBaseUrl`. O teste de sobrescrita do token saiu: todos os testes montam a URL a partir do `environment`, e são 31 passando. Isso substitui a premissa "URL base via `InjectionToken`" e o caminho de proxy do risco de CORS: um proxy passaria a ser `apiBaseUrl: '/api'` no environment de desenvolvimento.
 
 ### T4 — Componentes compartilhados: painel e estado de requisição
-- **Status:** 🔴 Pendente
+- **Status:** 🟡 Em desenvolvimento
 - **Responsável:** angular-frontend
 - **Depende de:** T1
 - **Contexto:** Os 4 painéis do dashboard e a lista repetem a mesma moldura (card com título) e os mesmos estados (carregando, erro, vazio). Componentes de apresentação reutilizáveis evitam duplicação e mantêm os estilos dentro do budget. O visual dos cards e das tabelas segue os **Anexos 1 e 2**: card branco com sombra leve e título em negrito; tabela com cabeçalho cinza-claro em negrito, bordas finas cinza, fonte pequena e linhas zebradas (zebra visível no Anexo 2).
@@ -330,12 +330,28 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   3. Em `src/styles.scss`, criar os estilos globais conforme os anexos e reutilizados por todos os componentes: tabela (`.tabela`: largura total, bordas finas cinza, `<th>` com fundo cinza-claro e negrito, linhas zebradas, fonte pequena), botão primário (`.botao`, azul; variante quadrada `.botao--icone` para a lupa do Anexo 1), campos (`.campo`, borda fina e largura total) e card (`.painel`: fundo branco, sombra leve, padding, título `h2` em negrito de tamanho moderado).
   4. Testes: título renderizado e conteúdo projetado (com host de teste); cada estado do `EstadoRequisicaoComponent`, incluindo a mensagem vinda de `ErroApi` e a mensagem genérica; prioridade carregando > erro > vazio.
 - **Critérios de aceite:**
-  - [ ] Componentes com `input()`, sem lógica de negócio.
-  - [ ] Estados acessíveis (`role="status"` e `role="alert"`).
-  - [ ] Estilos de tabela, botão, campo e card centralizados em `styles.scss` e visualmente equivalentes aos Anexos 1 e 2.
-  - [ ] `npm test` passa.
+  - [x] Componentes com `input()`, sem lógica de negócio.
+  - [x] Estados acessíveis (`role="status"` e `role="alert"`).
+  - [ ] Estilos de tabela, botão, campo e card centralizados em `styles.scss` e visualmente equivalentes aos Anexos 1 e 2. _Centralizados; a equivalência visual só pode ser conferida quando forem usados (T5+) e depende do olhar humano._
+  - [x] `npm test` passa.
 - **Como validar:** `npm test -- src/app/shared`.
-- **Notas de execução:** _(preenchido pelo executor)_
+- **Notas de execução:**
+  - Executado em 2026-12-06 (log 014).
+  - `PainelComponent`: template inline com `<section class="painel" aria-labelledby>` + `<h2 class="painel__titulo">` + `<div class="painel__corpo"><ng-content /></div>`. O id do título vem de um contador de módulo (`painel-titulo-N`).
+  - `EstadoRequisicaoComponent`:
+    - entradas: `carregando`, `erro`, `vazio` e `mensagemVazio`;
+    - renderização com `@if / @else if`, que garante a prioridade carregando > erro > vazio;
+    - `mensagemErro` é um `computed()` que usa `HttpErrorResponse.error.message` quando o corpo é um `ErroApi` com mensagem não vazia (type guard `isErroApi`). Nos demais casos, usa `MENSAGEM_ERRO_PADRAO` (`estado-requisicao.const.ts`, conforme a convenção de constantes);
+    - estilo próprio mínimo (bloco `estado-requisicao` com modificadores) em `.scss` do componente.
+  - **Estilos globais em BEM** (`src/styles.scss`), conforme a regra do agente:
+    - `.painel` (`__titulo`, `__corpo`);
+    - `.tabela` (`__legenda`, `__cabecalho`, `__cabecalho--centralizado`, `__celula`, `__linha`, zebra em `__linha:nth-child(even)`);
+    - `.botao` (`--icone`);
+    - `.campo`.
+    O plano falava em estilizar `<th>`/`<td>`, mas a regra BEM proíbe seletores de tag. Por isso as tabelas das próximas tarefas devem aplicar as classes `tabela__cabecalho`, `tabela__celula` e `tabela__linha`.
+  - **Novas variáveis de cor:** `--cor-borda-campo: #868e96` (3,32:1 sobre branco, exigido pelo WCAG 1.4.11 para bordas de controles; o `#dee2e6` tem só 1,30:1) e `--cor-texto-secundario: #555d64` (6,70:1).
+  - **Erro ProblemDetail (pendência da T3):** como o `ErroApi` não mudou, um erro real da API (formato `{ detail, title }`) exibe a mensagem genérica. Há um teste cobrindo esse caso.
+  - Testes: `painel.component.spec.ts` (5, com host de teste) e `estado-requisicao.component.spec.ts` (11: cada estado, as mensagens do `ErroApi`, a genérica, o vazio padrão e o personalizado, e as prioridades). No total, 47 testes passando, com 100% de cobertura em `src/app/shared`. `tsc --noEmit` sem erros. Build sem erros: `styles.css` com 2,28 kB e inicial com 251,28 kB.
 
 ### T5 — Dashboard: grade e painel "anos com múltiplos vencedores"
 - **Status:** 🔴 Pendente

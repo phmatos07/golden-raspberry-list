@@ -48,5 +48,6 @@ referenciar um log apenas pelo número (ex.: "ver log 001").
 | 009 | 2026-12-06 | JSDoc do skip link (pularParaConteudo)         | ✅     | [009](./2026-12-06_009_jsdoc-skip-link.md)              |
 | 010 | 2026-12-06 | Breakpoint mobile em variável global           | ✅     | [010](./2026-12-06_010_breakpoint-global.md)            |
 | 011 | 2026-12-06 | Configuração de indentação e formatação        | ✅     | [011](./2026-12-06_011_configuracao-formatacao.md)      |
-| 012 | 2026-12-06 | T3: modelos e camada de API (FilmesApi)        | ⚠️     | [012](./2026-12-06_012_t3-modelos-filmes-api.md)        |
+| 012 | 2026-12-06 | T3: modelos e camada de API (FilmesApi)        | ✅     | [012](./2026-12-06_012_t3-modelos-filmes-api.md)        |
 | 013 | 2026-12-06 | API_BASE_URL substituído por environments      | ✅     | [013](./2026-12-06_013_environments-api-url.md)         |
+| 014 | 2026-12-06 | T4: painel e estado de requisição              | ⚠️     | [014](./2026-12-06_014_t4-painel-estado-requisicao.md)  |
