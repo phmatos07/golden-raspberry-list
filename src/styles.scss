@@ -1,1 +1,52 @@
-/* You can add global styles to this file, and also import other style files */
+// Paleta baseada nos Anexos 1 e 2. Os tons de azul e cinza de texto foram
+// escurecidos em relação ao padrão (#007bff / #6c757d) para atingir contraste WCAG AA (>= 4.5:1).
+:root {
+  --cor-cabecalho-fundo: #343a40;
+  --cor-cabecalho-texto: #ffffff;
+  --cor-menu-fundo: #f1f3f5;
+  --cor-menu-texto: #555d64;
+  --cor-conteudo-fundo: #fafbfc;
+  --cor-card-fundo: #ffffff;
+  --cor-texto: #212529;
+  --cor-destaque: #0062cc;
+  --cor-destaque-texto: #ffffff;
+  --cor-tabela-cabecalho-fundo: #e9ecef;
+  --cor-tabela-linha-alternada: #f6f7f8;
+  --cor-borda: #dee2e6;
+  --cor-erro: #b02a37;
+  --sombra-card: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --fonte-base: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fonte-base);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--cor-texto);
+  background-color: var(--cor-conteudo-fundo);
+}
+
+:focus-visible {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 2px;
+}
+
+// Esconde visualmente, mas mantém o conteúdo acessível a leitores de tela.
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
