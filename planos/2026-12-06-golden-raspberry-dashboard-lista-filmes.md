@@ -1,7 +1,7 @@
 # Plano: Golden Raspberry Awards — Dashboard e Lista de Filmes
 
 > **Criado em:** 2026-12-06 · **Origem:** prompt (demanda do usuário + especificação da API levantada em https://challenge.outsera.tech/v3/api-docs) + anexos `planos/anexos/anexo-1-dashboard.png` e `planos/anexos/anexo-2-lista-filmes.png`
-> **Status geral:** 1/14 concluídas
+> **Status geral:** 2/14 concluídas
 
 ## Objetivo
 Entregar uma aplicação Angular com duas views (Dashboard e Lista de filmes), acessíveis por um menu, que consome a API pública `https://challenge.outsera.tech/api/movies` para exibir indicados e vencedores da categoria Pior Filme do Golden Raspberry Awards. A entrega inclui testes unitários (Jest) de todas as funcionalidades e um README com instruções para rodar o projeto.
@@ -176,8 +176,8 @@ O layout das duas views deve seguir estes anexos. Toda tarefa de UI cita o anexo
 | #   | Tarefa                                               | Responsável      | Status       |
 |-----|------------------------------------------------------|------------------|--------------|
 | T1  | Limpar o shell e configurar providers e rotas lazy   | angular-frontend | 🟢 Concluído |
-| T2  | Layout base e menu de navegação                      | angular-frontend | 🟡 Em desenvolvimento |
-| T3  | Modelos e camada de API (`FilmesApi`)                | angular-frontend | 🔴 Pendente |
+| T2  | Layout base e menu de navegação                      | angular-frontend | 🟢 Concluído |
+| T3  | Modelos e camada de API (`FilmesApi`)                | angular-frontend | 🟡 Em desenvolvimento |
 | T4  | Componentes compartilhados: painel e estado de requisição | angular-frontend | 🔴 Pendente |
 | T5  | Dashboard: grade e painel "anos com múltiplos vencedores" | angular-frontend | 🔴 Pendente |
 | T6  | Dashboard: painel "top 3 estúdios"                   | angular-frontend | 🔴 Pendente |
@@ -228,7 +228,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Fora do escopo: o projeto não tem `ng lint` configurado (sem ESLint). O aviso `TS151001` do ts-jest (`esModuleInterop`) já existia e não afeta os testes. A validação manual com `npm start` fica para o humano.
 
 ### T2 — Layout base e menu de navegação
-- **Status:** 🟡 Em desenvolvimento
+- **Status:** 🟢 Concluído
 - **Responsável:** angular-frontend
 - **Depende de:** T1
 - **Contexto:** A demanda exige um menu com links para as duas views. Pelos **Anexos 1 e 2**, o layout tem cabeçalho escuro de largura total com "Frontend Angular Test", menu lateral cinza-claro à esquerda com os links "Dashboard" e "List" (o ativo em azul) e o conteúdo à direita. Em telas menores que 768 px, o menu fica acima do conteúdo (decisão do plano).
@@ -259,7 +259,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - **Breakpoint centralizado (log 010):** o `767.98px` saiu dos componentes e foi para `src/styles/_breakpoints.scss` (`$mobile-max` + mixin `mobile`), com `stylePreprocessorOptions.includePaths: ["src/styles"]` no `angular.json`. Componentes usam `@use 'breakpoints' as bp;` e `@include bp.mobile { ... }`.
 
 ### T3 — Modelos e camada de API (`FilmesApi`)
-- **Status:** 🔴 Pendente
+- **Status:** 🟡 Em desenvolvimento
 - **Responsável:** angular-frontend
 - **Depende de:** T1
 - **Contexto:** Todas as telas consomem `https://challenge.outsera.tech/api/movies`. Centralizar o acesso num serviço (`FilmesApi`) isola o formato da API do resto do app (padrão Adapter) e facilita os testes. Como é usado por dashboard e lista, fica em `src/app/api/` (regra de serviço global da skill de convenções).
@@ -283,13 +283,36 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   4. Testes com `provideHttpClient()`, `provideHttpClientTesting()` e `HttpTestingController`, um por método: URL e parâmetros corretos (incluindo a ausência de `year`/`winner` quando não informados e `winner=false` quando `false`), desembrulho de `years`/`studios`, propagação de erro HTTP (`HttpErrorResponse` com corpo `ErroApi`). Um teste sobrescrevendo `API_BASE_URL` para confirmar que a URL base vem do token.
   5. **Checagem de CORS:** com `npm start`, chamar temporariamente um método da API (ex.: pelo console, ou um `console.log` provisório removido antes de concluir) e conferir no DevTools se a resposta chega. Registrar o resultado nas notas. Se houver bloqueio, **parar** e registrar; o humano decide pelo proxy (`proxy.conf.json` + `API_BASE_URL = '/api'`).
 - **Critérios de aceite:**
-  - [ ] Nenhuma URL da API fora de `filmes.api.ts`/`api-base-url.token.ts`.
-  - [ ] Todos os métodos tipados, sem `any`.
-  - [ ] Testes cobrem todos os métodos, parâmetros opcionais e erro HTTP.
-  - [ ] Resultado da checagem de CORS registrado nas notas.
-  - [ ] `npm test` passa.
+  - [x] Nenhuma URL da API fora de `filmes.api.ts`/`api-base-url.token.ts`. _Após o log 013: fora de `filmes.api.ts`/`src/environments/`._
+  - [x] Todos os métodos tipados, sem `any`.
+  - [x] Testes cobrem todos os métodos, parâmetros opcionais e erro HTTP.
+  - [x] Resultado da checagem de CORS registrado nas notas.
+  - [x] `npm test` passa.
 - **Como validar:** `npm test -- src/app/api`; ler as notas para o resultado do CORS.
-- **Notas de execução:** _(preenchido pelo executor)_
+- **Notas de execução:**
+  - Executado em 2026-12-06 (log 012).
+  - `FilmesApi` usa o decorador `@Service()` (disponível em `@angular/core` 22.3, preferência do `CLAUDE.md`), com `inject(HttpClient)` e `inject(API_BASE_URL)`. A URL `.../movies` é montada uma vez a partir do token.
+  - Modelos de resposta em `src/app/model/` como `class`, um por arquivo:
+    - `Filme`, `Pagina<T>`, `ErroApi`;
+    - `AnoComVencedores` + `RespostaAnosMultiplosVencedores`;
+    - `EstudioComVitorias` + `RespostaEstudiosVitorias`;
+    - `ProdutorComIntervalo` + `RespostaIntervaloProdutores`.
+    `FiltroFilmes` é `interface` (modelagem interna).
+  - `buscarIntervaloPremiosProdutores()` devolve só `{ min, max }`, descartando campos extras.
+  - **CORS: sem bloqueio.** Chamada com `Origin: http://localhost:4200` (GET e preflight OPTIONS) retorna `access-control-allow-origin: *` e `access-control-allow-methods: GET`. Não é preciso proxy. A checagem foi por `curl`, que reproduz os cabeçalhos que o navegador envia: não há navegador no ambiente para abrir o DevTools.
+  - Respostas reais conferidas por `curl` em todos os endpoints, batendo com os modelos. Exemplo: `yearsWithMultipleWinners` → 1986, 1990 e 2015.
+  - **Divergência para decisão humana:** o erro real da API não segue o `ApiErrorResponse` documentado (`{ status, timestamp, message }`). Exemplo: `winnersByYear?year=abc` devolve 400 no formato ProblemDetail (`{ detail, instance, status, title }`). `ErroApi` foi criado conforme o plano. Se a T4 for exibir a mensagem da API, convém ajustar o modelo (ex.: `message` ou `detail`). Como o app valida o ano antes de chamar a API, o impacto é baixo.
+  - Testes (`filmes.api.spec.ts`, 10 testes):
+    - URL e parâmetros de cada método, incluindo a ausência de `year`/`winner`, `winner=false` e a ordem completa da query;
+    - desembrulho de `years`/`studios`;
+    - `{ min, max }` sem campos extras;
+    - erro 400 propagado como `HttpErrorResponse` com corpo `ErroApi`;
+    - URL base vinda do token (`/api`).
+    No total, 7 suítes e 32 testes passando. `tsc --noEmit` do app e dos specs sem erros. Build sem erros.
+  - **Fora do escopo (não alterado):**
+    - os arquivos de `src/app/model/` aparecem com 0% de cobertura, por serem classes usadas só como tipo (a cobertura total é 88%). Sugestão para a T12: excluir `src/app/model/**` do `collectCoverageFrom`;
+    - `npm run format:check` acusa `dashboard.component.ts` e `lista-filmes.component.ts` (da T1), porque o `htmlWhitespaceSensitivity: "ignore"` (log 011) expande templates inline. Basta rodar `npm run format`.
+  - **Ajuste pós-execução (log 013), a pedido do humano:** o `InjectionToken` `API_BASE_URL` (`api-base-url.token.ts`) foi **substituído por variáveis de ambiente**. Agora existem `src/environments/environment.ts` (produção, padrão do `ng build`) e `environment.development.ts` (`ng serve`/development, via `fileReplacements` no `angular.json`), ambos com `apiBaseUrl: 'https://challenge.outsera.tech/api'` e o flag `production`. A `FilmesApi` usa `environment.apiBaseUrl`. O teste de sobrescrita do token saiu: todos os testes montam a URL a partir do `environment`, e são 31 passando. Isso substitui a premissa "URL base via `InjectionToken`" e o caminho de proxy do risco de CORS: um proxy passaria a ser `apiBaseUrl: '/api'` no environment de desenvolvimento.
 
 ### T4 — Componentes compartilhados: painel e estado de requisição
 - **Status:** 🔴 Pendente
