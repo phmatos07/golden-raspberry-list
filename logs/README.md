@@ -1,0 +1,44 @@
+# Logs de interações com IA
+
+Esta pasta registra cada interação com o assistente de IA (Claude Code) neste projeto,
+para evidenciar **o que foi solicitado** e **o que foi executado**.
+
+## Padrão de nomenclatura
+
+```
+logs/AAAA-MM-DD_NNN_descricao-curta.md
+```
+
+| Parte             | Significado                                             | Exemplo                |
+| ----------------- | ------------------------------------------------------- | ---------------------- |
+| `AAAA-MM-DD`      | Data da interação                                       | `2026-12-06`           |
+| `NNN`             | Sequencial global, com 3 dígitos (não reinicia por dia) | `001`                  |
+| `descricao-curta` | Resumo em kebab-case, sem acentos, até ~5 palavras      | `migracao-vitest-jest` |
+
+O sequencial global mantém a ordem cronológica ao listar os arquivos e permite
+referenciar um log apenas pelo número (ex.: "ver log 001").
+
+## Regras
+
+1. **Um arquivo por solicitação.** Se a solicitação tiver continuação (ajuste, correção),
+   crie um novo log e referencie o anterior em "Logs relacionados".
+2. **A solicitação é transcrita literalmente**, sem corrigir o texto, para preservar a evidência.
+3. **Registre o que foi feito de fato**, incluindo falhas, tentativas descartadas e o que ficou pendente.
+4. **Nunca registre dados sensíveis** (tokens, senhas, e-mails, variáveis de ambiente).
+5. Use o modelo [`_MODELO.md`](./_MODELO.md) e adicione a entrada no índice abaixo.
+
+## Status possíveis
+
+- ✅ **Concluído** — executado e validado.
+- ⚠️ **Parcial** — executado com pendências descritas no log.
+- ❌ **Não executado** — recusado, bloqueado ou cancelado (com o motivo).
+
+## Índice
+
+| Nº  | Data       | Solicitação                                    | Status | Log                                                     |
+| --- | ---------- | ---------------------------------------------- | ------ | ------------------------------------------------------- |
+| 001 | 2026-12-06 | Substituir Vitest por Jest nos testes          | ✅     | [001](./2026-12-06_001_migracao-vitest-jest.md)         |
+| 002 | 2026-12-06 | Criar pasta e padrão de logs de interações     | ✅     | [002](./2026-12-06_002_criacao-pasta-logs.md)           |
+| 003 | 2026-12-06 | Plano de execução: dashboard e lista de filmes | ✅     | [003](./2026-12-06_003_plano-dashboard-lista-filmes.md) |
+| 004 | 2026-12-06 | Inclusão dos anexos de layout no plano         | ✅     | [004](./2026-12-06_004_anexos-no-plano.md)              |
+| 005 | 2026-12-06 | T1: limpar shell, providers e rotas lazy       | ⚠️     | [005](./2026-12-06_005_t1-shell-providers-rotas.md)     |
