@@ -18,5 +18,5 @@ export class TabelaIntervaloProdutoresComponent {
 
   /** Liga a tabela ao subtítulo (`aria-labelledby`), já que a tabela não tem `<caption>` visível. */
   readonly idTitulo = `tabela-intervalo-produtores-titulo-${proximoId++}`;
-  readonly mensagemVazio = 'Não há produtores com este intervalo.';
+  readonly mensagemVazio = 'No producers found';
 }

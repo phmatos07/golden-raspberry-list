@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProdutorComIntervalo } from '../../../../model/produtor-com-intervalo';
+import { ProdutorComIntervalo } from '../../../../../model/produtor-com-intervalo';
 import { TabelaIntervaloProdutoresComponent } from './tabela-intervalo-produtores.component';
 
 describe(`${TabelaIntervaloProdutoresComponent.name}`, () => {

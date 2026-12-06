@@ -482,7 +482,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - [x] Tabela com os vencedores do ano buscado.
   - [x] Estados inicial (só cabeçalho), carregando, vazio e erro tratados.
   - [x] Campo com label e mensagem de erro acessíveis.
-  - [ ] `npm test` passa. _Os 23 testes do painel e do dashboard passam. A suíte completa tem 1 falha que veio do commit da T7 (ver notas)._
+  - [x] `npm test` passa. _105/105 após a tradução das mensagens e a correção do import (log 020)._
 - **Como validar:** `npm test -- vencedores-por-ano`; `npm start`, no `/dashboard` buscar 1990 (dois vencedores, conforme API atual), outro ano qualquer da lista e 1800 (validação, sem requisição na aba Network).
 - **Notas de execução:**
   - Executado em 2026-12-06 (log 019).
@@ -515,6 +515,11 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
     - `TabelaIntervaloProdutoresComponent` foi movido para a subpasta `tabela-intervalo-produtores/`, mas o import do spec continua `../../../../model/...` (falta um nível). Isso quebra o `tsc -p tsconfig.spec.json`; o Jest roda mesmo assim.
     - A mensagem de vazio passou a ser `'Não há produtores com este intervalo.'`, mas o spec espera `'No producers found'`. A premissa do plano é ter os textos da interface em inglês.
     - `npm run format:check` acusa `anos-multiplos-vencedores.component.html` e `tabela-intervalo-produtores.component.html`.
+  - **Ajuste pós-execução (log 020), a pedido do humano:** mensagens da interface traduzidas para o inglês e testes atualizados.
+    - `MENSAGEM_ERRO_PADRAO`: "Could not load data. Please try again."
+    - Padrão de `mensagemVazio` do `EstadoRequisicaoComponent`: "No data found".
+    - Vazio da `TabelaIntervaloProdutoresComponent`: "No producers found".
+    - Import do spec da tabela corrigido para a subpasta. `tsc` do spec sem erros; suíte com 105/105.
 
 ### T9 — Componente compartilhado de paginação
 - **Status:** 🔴 Pendente

@@ -16,7 +16,7 @@ export class EstadoRequisicaoComponent {
   carregando = input(false);
   erro = input<unknown>(undefined);
   vazio = input(false);
-  mensagemVazio = input('Nenhum dado encontrado');
+  mensagemVazio = input('No data found');
 
   possuiErro = computed(() => this.erro() !== undefined && this.erro() !== null);
 

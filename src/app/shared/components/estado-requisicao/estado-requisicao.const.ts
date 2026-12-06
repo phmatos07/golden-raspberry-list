@@ -1,1 +1,1 @@
-export const MENSAGEM_ERRO_PADRAO = 'Não foi possível carregar os dados. Tente novamente.';
+export const MENSAGEM_ERRO_PADRAO = 'Could not load data. Please try again.';

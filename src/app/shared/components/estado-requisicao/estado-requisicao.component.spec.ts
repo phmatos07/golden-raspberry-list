@@ -77,7 +77,7 @@ describe(`${EstadoRequisicaoComponent.name}`, () => {
   it('Deve exibir a mensagem de vazio padrão quando vazio', async () => {
     await definirEntradas({ vazio: true });
 
-    expect(mensagem()?.textContent?.trim()).toBe('Nenhum dado encontrado');
+    expect(mensagem()?.textContent?.trim()).toBe('No data found');
     expect(mensagem()?.classList).toContain('estado-requisicao--vazio');
   });
 

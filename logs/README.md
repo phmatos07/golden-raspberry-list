@@ -56,3 +56,4 @@ referenciar um log apenas pelo número (ex.: "ver log 001").
 | 017 | 2026-12-06 | T6: painel top 3 estúdios                      | ✅     | [017](./2026-12-06_017_t6-dashboard-top-estudios.md)    |
 | 018 | 2026-12-06 | T7: painel intervalo entre vitórias de produtores | ✅  | [018](./2026-12-06_018_t7-dashboard-intervalo-produtores.md) |
 | 019 | 2026-12-06 | T8: painel vencedores por ano com busca        | ⚠️     | [019](./2026-12-06_019_t8-dashboard-vencedores-por-ano.md) |
+| 020 | 2026-12-06 | Mensagens de erro e vazio traduzidas para inglês | ✅   | [020](./2026-12-06_020_mensagens-em-ingles.md)          |
