@@ -1,7 +1,7 @@
 # Plano: Golden Raspberry Awards — Dashboard e Lista de Filmes
 
 > **Criado em:** 2026-12-06 · **Origem:** prompt (demanda do usuário + especificação da API levantada em https://challenge.outsera.tech/v3/api-docs) + anexos `planos/anexos/anexo-1-dashboard.png` e `planos/anexos/anexo-2-lista-filmes.png`
-> **Status geral:** 6/14 concluídas
+> **Status geral:** 7/14 concluídas
 
 ## Objetivo
 Entregar uma aplicação Angular com duas views (Dashboard e Lista de filmes), acessíveis por um menu, que consome a API pública `https://challenge.outsera.tech/api/movies` para exibir indicados e vencedores da categoria Pior Filme do Golden Raspberry Awards. A entrega inclui testes unitários (Jest) de todas as funcionalidades e um README com instruções para rodar o projeto.
@@ -181,8 +181,8 @@ O layout das duas views deve seguir estes anexos. Toda tarefa de UI cita o anexo
 | T4  | Componentes compartilhados: painel e estado de requisição | angular-frontend | 🟢 Concluído |
 | T5  | Dashboard: grade e painel "anos com múltiplos vencedores" | angular-frontend | 🟢 Concluído |
 | T6  | Dashboard: painel "top 3 estúdios"                   | angular-frontend | 🟢 Concluído |
-| T7  | Dashboard: painel "intervalo entre vitórias de produtores" | angular-frontend | 🟡 Em desenvolvimento |
-| T8  | Dashboard: painel "vencedores por ano" com busca     | angular-frontend | 🔴 Pendente |
+| T7  | Dashboard: painel "intervalo entre vitórias de produtores" | angular-frontend | 🟢 Concluído |
+| T8  | Dashboard: painel "vencedores por ano" com busca     | angular-frontend | 🟡 Em desenvolvimento |
 | T9  | Componente compartilhado de paginação                | angular-frontend | 🔴 Pendente |
 | T10 | Lista de filmes: tabela paginada                     | angular-frontend | 🔴 Pendente |
 | T11 | Lista de filmes: filtros por ano e por vencedor      | angular-frontend | 🔴 Pendente |
@@ -426,7 +426,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - **API atual difere do Anexo 1:** hoje ela retorna Columbia Pictures **7**, Paramount Pictures 6 e Warner Bros. 5. O Anexo 1 mostra Columbia com 6. A ordem é a mesma; o número na tela segue a API.
 
 ### T7 — Dashboard: painel "intervalo entre vitórias de produtores"
-- **Status:** 🟡 Em desenvolvimento
+- **Status:** 🟢 Concluído
 - **Responsável:** angular-frontend
 - **Depende de:** T5
 - **Contexto:** O endpoint `maxMinWinIntervalForProducers` devolve `{ min: [...], max: [...] }`. O requisito pede tabelas com o maior e o menor intervalo; podem existir vários produtores em cada grupo. Referência visual: **Anexo 1**, card do canto inferior esquerdo. Os subtítulos "Maximum" e "Minimum" aparecem em fonte maior e sem negrito, cada um acima da sua tabela.
@@ -465,7 +465,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - A API atual retorna exatamente os dados do Anexo 1: `max` Matthew Vaughn (13, 2002, 2015) e `min` Joel Silver (1, 1990, 1991).
 
 ### T8 — Dashboard: painel "vencedores por ano" com busca
-- **Status:** 🔴 Pendente
+- **Status:** 🟡 Em desenvolvimento
 - **Responsável:** angular-frontend
 - **Depende de:** T5
 - **Contexto:** Último painel: o usuário informa um ano num campo de busca e vê os filmes vencedores daquele ano (`GET /movies/winnersByYear?year=`). A requisição só ocorre após uma busca explícita com ano válido. Referência visual: **Anexo 1**, card do canto inferior direito ("List movie winners by year"). O campo numérico ocupa a largura toda, com placeholder "Search by year", e tem à direita um botão azul quadrado com ícone de lupa; abaixo, a tabela **Id | Year | Title** aparece só com o cabeçalho até a primeira busca.
@@ -477,14 +477,44 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   4. Incluir o painel na grade do dashboard (posição 4).
   5. Testes: estado inicial mostra o cabeçalho Id/Year/Title sem linhas e sem requisição; busca válida dispara uma requisição com `year` correto e renderiza as linhas; Enter no campo dispara a busca; botão tem `aria-label="Search"`; ano vazio/fora do intervalo/não inteiro não dispara requisição e mostra validação; resultado vazio mostra a mensagem com o ano; erro exibido; nova busca substitui o resultado anterior; dashboard contém `app-vencedores-por-ano`.
 - **Critérios de aceite:**
-  - [ ] Campo "Search by year" + botão azul quadrado com lupa + tabela **Id | Year | Title**, como no Anexo 1.
-  - [ ] Busca só com ano válido, por botão ou Enter.
-  - [ ] Tabela com os vencedores do ano buscado.
-  - [ ] Estados inicial (só cabeçalho), carregando, vazio e erro tratados.
-  - [ ] Campo com label e mensagem de erro acessíveis.
-  - [ ] `npm test` passa.
+  - [x] Campo "Search by year" + botão azul quadrado com lupa + tabela **Id | Year | Title**, como no Anexo 1. _Estrutura testada; conferência visual pendente._
+  - [x] Busca só com ano válido, por botão ou Enter.
+  - [x] Tabela com os vencedores do ano buscado.
+  - [x] Estados inicial (só cabeçalho), carregando, vazio e erro tratados.
+  - [x] Campo com label e mensagem de erro acessíveis.
+  - [ ] `npm test` passa. _Os 23 testes do painel e do dashboard passam. A suíte completa tem 1 falha que veio do commit da T7 (ver notas)._
 - **Como validar:** `npm test -- vencedores-por-ano`; `npm start`, no `/dashboard` buscar 1990 (dois vencedores, conforme API atual), outro ano qualquer da lista e 1800 (validação, sem requisição na aba Network).
-- **Notas de execução:** _(preenchido pelo executor)_
+- **Notas de execução:**
+  - Executado em 2026-12-06 (log 019).
+  - `VencedoresPorAnoService`:
+    - `anoBuscado` (signal) e `vencedores = rxResource({ params, stream })`; o resource fica `idle` até a primeira busca.
+    - `buscar(ano)` chama `reload()` quando o ano é o mesmo da última busca, porque o signal ignora valores iguais e a busca não seria refeita.
+  - Signal Forms (`@angular/forms/signals`, conferido no `node_modules` 22.3.2):
+    - `form(signal<BuscaAno>({ ano: null }), schema, { submission: { action } })`;
+    - validadores `required`, `min(1900)`, `max(2100)` e `validate` para ano inteiro, com mensagens em inglês;
+    - `<form [formRoot]>` cancela o submit nativo e chama `submit()`, que marca o campo como tocado e só executa a `action` com o formulário válido. Isso vale para o botão e para o Enter;
+    - `[formField]` no `<input type="number">`.
+  - Limites em `vencedores-por-ano.const.ts` e modelo do formulário na interface `BuscaAno` (`busca-ano.ts`).
+  - Acessibilidade:
+    - `<label class="sr-only">` ligado por `for`/`id`;
+    - mensagem de validação (só após interação ou tentativa de busca) ligada ao campo por `aria-describedby`, com `aria-invalid="true"`;
+    - botão com `aria-label="Search"` e SVG da lupa com `aria-hidden`.
+  - Ids do campo e da mensagem são únicos por instância (contador de módulo, como no `PainelComponent`).
+  - Tabela **Id | Year | Title** sempre visível. Sem busca não aparece mensagem; busca sem resultado mostra "No winners found for <ano>"; carregando e erro via `app-estado-requisicao`.
+  - Bloco BEM `vencedores-por-ano` (`__formulario`, `__busca`, `__campo`, `__erro-validacao`), com campo `flex: 1` e botão `.botao--icone` à direita.
+  - Painel incluído na posição 4 da grade; a grade agora tem os 4 painéis do Anexo 1.
+  - Testes:
+    - serviço (4): ocioso sem busca, busca e mesma busca refeita com `reload()`;
+    - componente (13): elementos acessíveis, estado inicial sem requisição, busca com `year` correto, 4 casos de validação sem requisição, validação removida, vazio com o ano, erro e nova busca substituindo a anterior;
+    - dashboard (+1): posição 4 e 4 painéis.
+    - O Enter é testado pelo evento `submit` do formulário, que é o que o navegador dispara ao pressionar Enter num campo com botão submit.
+  - Resultados: 104/105 testes; 100% de cobertura em `src/app/features/dashboard`; `tsc` do app sem erros; build sem erros.
+  - **Tamanho:** o chunk `dashboard-routes` passou de 10 kB para 68,16 kB (17,6 kB transferidos) por causa do Signal Forms. O inicial passou de 264 kB para 275 kB. Continua dentro do orçamento e com o carregamento lazy.
+  - API atual para 1990: id 56 "The Adventures of Ford Fairlane" e id 57 "Ghosts Can't Do It".
+  - **Problemas vindos do commit da T7, para decisão humana (não alterados):**
+    - `TabelaIntervaloProdutoresComponent` foi movido para a subpasta `tabela-intervalo-produtores/`, mas o import do spec continua `../../../../model/...` (falta um nível). Isso quebra o `tsc -p tsconfig.spec.json`; o Jest roda mesmo assim.
+    - A mensagem de vazio passou a ser `'Não há produtores com este intervalo.'`, mas o spec espera `'No producers found'`. A premissa do plano é ter os textos da interface em inglês.
+    - `npm run format:check` acusa `anos-multiplos-vencedores.component.html` e `tabela-intervalo-produtores.component.html`.
 
 ### T9 — Componente compartilhado de paginação
 - **Status:** 🔴 Pendente

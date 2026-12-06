@@ -54,4 +54,5 @@ referenciar um log apenas pelo número (ex.: "ver log 001").
 | 015 | 2026-12-06 | T5: grade do dashboard e painel de anos        | ✅     | [015](./2026-12-06_015_t5-dashboard-anos-multiplos-vencedores.md) |
 | 016 | 2026-12-06 | Templates inline extraídos para HTML           | ✅     | [016](./2026-12-06_016_templates-html-separados.md)     |
 | 017 | 2026-12-06 | T6: painel top 3 estúdios                      | ✅     | [017](./2026-12-06_017_t6-dashboard-top-estudios.md)    |
-| 018 | 2026-12-06 | T7: painel intervalo entre vitórias de produtores | ⚠️  | [018](./2026-12-06_018_t7-dashboard-intervalo-produtores.md) |
+| 018 | 2026-12-06 | T7: painel intervalo entre vitórias de produtores | ✅  | [018](./2026-12-06_018_t7-dashboard-intervalo-produtores.md) |
+| 019 | 2026-12-06 | T8: painel vencedores por ano com busca        | ⚠️     | [019](./2026-12-06_019_t8-dashboard-vencedores-por-ano.md) |

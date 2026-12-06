@@ -1,0 +1,22 @@
+// Campo de largura total com o botão de lupa à direita, como no Anexo 1.
+.vencedores-por-ano {
+  &__formulario {
+    margin-bottom: 0.75rem;
+  }
+
+  &__busca {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  &__campo {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__erro-validacao {
+    margin: 0.375rem 0 0;
+    color: var(--cor-erro);
+    font-size: 0.8125rem;
+  }
+}

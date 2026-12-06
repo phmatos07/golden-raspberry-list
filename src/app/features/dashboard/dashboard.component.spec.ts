@@ -17,6 +17,7 @@ describe(`${DashboardComponent.name}`, () => {
             listarAnosComMultiplosVencedores: jest.fn(() => of([])),
             listarEstudiosComVitorias: jest.fn(() => of([])),
             buscarIntervaloPremiosProdutores: jest.fn(() => of({ min: [], max: [] })),
+            listarVencedoresPorAno: jest.fn(() => of([])),
           },
         },
       ],
@@ -58,5 +59,12 @@ describe(`${DashboardComponent.name}`, () => {
     const paineis = Array.from(elemento.querySelectorAll('.dashboard__grade > *'));
 
     expect(paineis[2]?.tagName.toLowerCase()).toBe('app-intervalo-produtores');
+  });
+
+  it('Deve conter o painel de vencedores por ano na quarta posição da grade', () => {
+    const paineis = Array.from(elemento.querySelectorAll('.dashboard__grade > *'));
+
+    expect(paineis).toHaveLength(4);
+    expect(paineis[3]?.tagName.toLowerCase()).toBe('app-vencedores-por-ano');
   });
 });
