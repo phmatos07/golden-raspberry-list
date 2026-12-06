@@ -1,0 +1,74 @@
+@if (exibirPaginacao()) {
+  <nav class="paginacao" aria-label="Pagination">
+    <ul class="paginacao__lista">
+      <li class="paginacao__item">
+        <button
+          class="paginacao__botao"
+          type="button"
+          aria-label="First page"
+          [disabled]="isPrimeiraPagina()"
+          (click)="irParaPagina(0)"
+        >
+          <svg class="paginacao__icone" aria-hidden="true" focusable="false" viewBox="0 0 16 16">
+            <path d="M3 3h2v10H3zM13 3v10L6 8z" />
+          </svg>
+        </button>
+      </li>
+      <li class="paginacao__item">
+        <button
+          class="paginacao__botao"
+          type="button"
+          aria-label="Previous page"
+          [disabled]="isPrimeiraPagina()"
+          (click)="irParaPagina(paginaAtual() - 1)"
+        >
+          <svg class="paginacao__icone" aria-hidden="true" focusable="false" viewBox="0 0 16 16">
+            <path d="M11 3v10L4 8z" />
+          </svg>
+        </button>
+      </li>
+
+      @for (pagina of paginasVisiveis(); track pagina) {
+        <li class="paginacao__item">
+          <button
+            class="paginacao__botao paginacao__botao--numero"
+            type="button"
+            [class.paginacao__botao--atual]="pagina === paginaAtual()"
+            [attr.aria-current]="pagina === paginaAtual() ? 'page' : null"
+            [attr.aria-label]="'Page ' + (pagina + 1)"
+            (click)="irParaPagina(pagina)"
+          >
+            {{ pagina + 1 }}
+          </button>
+        </li>
+      }
+
+      <li class="paginacao__item">
+        <button
+          class="paginacao__botao"
+          type="button"
+          aria-label="Next page"
+          [disabled]="isUltimaPagina()"
+          (click)="irParaPagina(paginaAtual() + 1)"
+        >
+          <svg class="paginacao__icone" aria-hidden="true" focusable="false" viewBox="0 0 16 16">
+            <path d="M5 3v10l7-5z" />
+          </svg>
+        </button>
+      </li>
+      <li class="paginacao__item">
+        <button
+          class="paginacao__botao"
+          type="button"
+          aria-label="Last page"
+          [disabled]="isUltimaPagina()"
+          (click)="irParaPagina(totalPaginas() - 1)"
+        >
+          <svg class="paginacao__icone" aria-hidden="true" focusable="false" viewBox="0 0 16 16">
+            <path d="M3 3v10l7-5zM11 3h2v10h-2z" />
+          </svg>
+        </button>
+      </li>
+    </ul>
+  </nav>
+}

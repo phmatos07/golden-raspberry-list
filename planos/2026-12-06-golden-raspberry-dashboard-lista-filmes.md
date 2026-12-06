@@ -1,7 +1,7 @@
 # Plano: Golden Raspberry Awards — Dashboard e Lista de Filmes
 
 > **Criado em:** 2026-12-06 · **Origem:** prompt (demanda do usuário + especificação da API levantada em https://challenge.outsera.tech/v3/api-docs) + anexos `planos/anexos/anexo-1-dashboard.png` e `planos/anexos/anexo-2-lista-filmes.png`
-> **Status geral:** 7/14 concluídas
+> **Status geral:** 8/14 concluídas
 
 ## Objetivo
 Entregar uma aplicação Angular com duas views (Dashboard e Lista de filmes), acessíveis por um menu, que consome a API pública `https://challenge.outsera.tech/api/movies` para exibir indicados e vencedores da categoria Pior Filme do Golden Raspberry Awards. A entrega inclui testes unitários (Jest) de todas as funcionalidades e um README com instruções para rodar o projeto.
@@ -182,8 +182,8 @@ O layout das duas views deve seguir estes anexos. Toda tarefa de UI cita o anexo
 | T5  | Dashboard: grade e painel "anos com múltiplos vencedores" | angular-frontend | 🟢 Concluído |
 | T6  | Dashboard: painel "top 3 estúdios"                   | angular-frontend | 🟢 Concluído |
 | T7  | Dashboard: painel "intervalo entre vitórias de produtores" | angular-frontend | 🟢 Concluído |
-| T8  | Dashboard: painel "vencedores por ano" com busca     | angular-frontend | 🟡 Em desenvolvimento |
-| T9  | Componente compartilhado de paginação                | angular-frontend | 🔴 Pendente |
+| T8  | Dashboard: painel "vencedores por ano" com busca     | angular-frontend | 🟢 Concluído |
+| T9  | Componente compartilhado de paginação                | angular-frontend | 🟡 Em desenvolvimento |
 | T10 | Lista de filmes: tabela paginada                     | angular-frontend | 🔴 Pendente |
 | T11 | Lista de filmes: filtros por ano e por vencedor      | angular-frontend | 🔴 Pendente |
 | T12 | Acabamento: responsividade, acessibilidade e cobertura | angular-frontend | 🔴 Pendente |
@@ -465,7 +465,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - A API atual retorna exatamente os dados do Anexo 1: `max` Matthew Vaughn (13, 2002, 2015) e `min` Joel Silver (1, 1990, 1991).
 
 ### T8 — Dashboard: painel "vencedores por ano" com busca
-- **Status:** 🟡 Em desenvolvimento
+- **Status:** 🟢 Concluído
 - **Responsável:** angular-frontend
 - **Depende de:** T5
 - **Contexto:** Último painel: o usuário informa um ano num campo de busca e vê os filmes vencedores daquele ano (`GET /movies/winnersByYear?year=`). A requisição só ocorre após uma busca explícita com ano válido. Referência visual: **Anexo 1**, card do canto inferior direito ("List movie winners by year"). O campo numérico ocupa a largura toda, com placeholder "Search by year", e tem à direita um botão azul quadrado com ícone de lupa; abaixo, a tabela **Id | Year | Title** aparece só com o cabeçalho até a primeira busca.
@@ -522,7 +522,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
     - Import do spec da tabela corrigido para a subpasta. `tsc` do spec sem erros; suíte com 105/105.
 
 ### T9 — Componente compartilhado de paginação
-- **Status:** 🔴 Pendente
+- **Status:** 🟡 Em desenvolvimento
 - **Responsável:** angular-frontend
 - **Depende de:** T4
 - **Contexto:** A lista de filmes tem paginação no servidor (`page` 0-based). O componente de paginação é só de apresentação: recebe a página atual e o total e emite a página escolhida. Referência visual: **Anexo 2**, rodapé da tabela. Os controles ficam centralizados numa faixa cinza-clara, nesta ordem: primeira (⏮), anterior (◀), números em janela de 5 (página atual com fundo azul e texto branco, as demais em texto cinza simples), próxima (▶) e última (⏭).
@@ -534,13 +534,33 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   4. Não renderiza nada quando `totalPaginas <= 1`.
   5. Testes: janela de páginas no início, meio e fim (exemplos do passo 2); menos de 5 páginas; cliques em primeira/anterior/número/próxima/última emitem o índice correto (0-based); estados desabilitados nas bordas; `aria-current` na página atual; nada renderizado com 0 ou 1 página.
 - **Critérios de aceite:**
-  - [ ] Controles primeira/anterior/janela de 5 páginas/próxima/última na ordem e no estilo do Anexo 2.
-  - [ ] Navegação por todos os controles funcionando.
-  - [ ] Emissões 0-based; exibição 1-based.
-  - [ ] Acessível por teclado, com `aria-current` e `aria-label`.
-  - [ ] `npm test` passa.
+  - [x] Controles primeira/anterior/janela de 5 páginas/próxima/última na ordem e no estilo do Anexo 2. _Ordem testada; conferência visual na T10, quando o componente for usado na tabela._
+  - [x] Navegação por todos os controles funcionando.
+  - [x] Emissões 0-based; exibição 1-based.
+  - [x] Acessível por teclado, com `aria-current` e `aria-label`.
+  - [x] `npm test` passa.
 - **Como validar:** `npm test -- paginacao`.
-- **Notas de execução:** _(preenchido pelo executor)_
+- **Notas de execução:**
+  - Executado em 2026-12-06 (log 021).
+  - `PaginacaoComponent` em `src/app/shared/components/paginacao/`, com template e estilo em arquivos próprios.
+    - Inputs `paginaAtual`/`totalPaginas` e `paginaAlteradaEmitter = output<number>()`.
+    - Computeds `paginasVisiveis`, `exibirPaginacao`, `isPrimeiraPagina` e `isUltimaPagina`.
+    - `irParaPagina(pagina)` não emite quando a página já é a atual.
+  - `TAMANHO_JANELA_PAGINAS = 5` em `paginacao.const.ts`.
+  - Janela: começa em `paginaAtual - 2`, limitada a `[0, totalPaginas - 5]`, com no máximo 5 páginas. Exemplos do plano conferidos: 0 → 1–5; 6 → 5–9; 13 → 10–14.
+  - Template:
+    - `<nav aria-label="Pagination">` com `<ul>`/`<li>` e `<button type="button">` com `aria-label` (First/Previous/Page N/Next/Last page);
+    - ícones em SVG inline com `aria-hidden="true"` e `focusable="false"`;
+    - página atual com `aria-current="page"` e o modificador `paginacao__botao--atual`;
+    - não renderiza nada com `totalPaginas <= 1`.
+  - Estilo (bloco BEM `paginacao`):
+    - faixa `--cor-tabela-cabecalho-fundo` com borda e sem borda superior, para encostar na tabela;
+    - controles centralizados, botões sem borda em `--cor-texto-secundario`, atual em azul com texto branco;
+    - alvo mínimo de 24×24 px (WCAG 2.5.8);
+    - desabilitados com opacidade 0,45 (controles desabilitados não têm exigência de contraste).
+  - Contraste: texto cinza na faixa 5,65:1; branco no azul 5,80:1; azul da página atual contra a faixa 4,89:1.
+  - Testes (24): janela no início/meio/fim (5 casos), menos de 5 páginas, nada com 0 ou 1 página, ordem dos controles e `aria-label`, `aria-current` único, estados desabilitados nas bordas e no meio, emissões 0-based dos 5 tipos de clique, sem emissão na página atual nem em botões desabilitados.
+  - Resultados: suíte com 126/126 testes; 100% de cobertura no componente; `tsc` (app e spec) e build sem erros. O componente ainda não está em uso, então não entra no bundle até a T10.
 
 ### T10 — Lista de filmes: tabela paginada
 - **Status:** 🔴 Pendente
