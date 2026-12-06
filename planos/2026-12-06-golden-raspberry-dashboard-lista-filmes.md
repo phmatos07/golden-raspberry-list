@@ -1,7 +1,7 @@
 # Plano: Golden Raspberry Awards — Dashboard e Lista de Filmes
 
 > **Criado em:** 2026-12-06 · **Origem:** prompt (demanda do usuário + especificação da API levantada em https://challenge.outsera.tech/v3/api-docs) + anexos `planos/anexos/anexo-1-dashboard.png` e `planos/anexos/anexo-2-lista-filmes.png`
-> **Status geral:** 11/14 concluídas
+> **Status geral:** 12/14 concluídas
 
 ## Objetivo
 Entregar uma aplicação Angular com duas views (Dashboard e Lista de filmes), acessíveis por um menu, que consome a API pública `https://challenge.outsera.tech/api/movies` para exibir indicados e vencedores da categoria Pior Filme do Golden Raspberry Awards. A entrega inclui testes unitários (Jest) de todas as funcionalidades e um README com instruções para rodar o projeto.
@@ -186,8 +186,8 @@ O layout das duas views deve seguir estes anexos. Toda tarefa de UI cita o anexo
 | T9  | Componente compartilhado de paginação                | angular-frontend | 🟢 Concluído |
 | T10 | Lista de filmes: tabela paginada                     | angular-frontend | 🟢 Concluído |
 | T11 | Lista de filmes: filtros por ano e por vencedor      | angular-frontend | 🟢 Concluído |
-| T12 | Acabamento: responsividade, acessibilidade e cobertura | angular-frontend | 🟡 Em desenvolvimento |
-| T13 | README com instruções do projeto                     | angular-frontend | 🔴 Pendente |
+| T12 | Acabamento: responsividade, acessibilidade e cobertura | angular-frontend | 🟢 Concluído |
+| T13 | README com instruções do projeto                     | angular-frontend | 🟡 Em desenvolvimento |
 | T14 | Conferência final contra os Anexos 1 e 2 e os requisitos | humano       | 🔴 Pendente |
 
 Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
@@ -645,7 +645,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Resultados (T10 + T11): suíte com 169/169 testes; 100% de cobertura em `src/app/features/lista-filmes`; `tsc` (app e spec) e build sem erros. Chunks: `lista-filmes-routes` com 10,52 kB e `dashboard-routes` com 11,24 kB; inicial com 286,85 kB. O Signal Forms, agora usado nas duas rotas, saiu dos chunks lazy e foi para um chunk compartilhado carregado no início (+11 kB no inicial).
 
 ### T12 — Acabamento: responsividade, acessibilidade e cobertura
-- **Status:** 🟡 Em desenvolvimento
+- **Status:** 🟢 Concluído
 - **Responsável:** angular-frontend
 - **Depende de:** T2, T6, T7, T8, T11
 - **Contexto:** Com todas as funcionalidades prontas, falta garantir a qualidade transversal: acessibilidade (AXE/WCAG AA), responsividade, budgets de build e a cobertura de testes exigida ("testes unitários de todas as funcionalidades").
@@ -692,7 +692,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Não alterado: o Signal Forms ficou num chunk compartilhado carregado no início (+11 kB desde a T11). Está bem abaixo do budget, e separar exigiria reorganizar os imports sem ganho relevante.
 
 ### T13 — README com instruções do projeto
-- **Status:** 🔴 Pendente
+- **Status:** 🟡 Em desenvolvimento
 - **Responsável:** angular-frontend
 - **Depende de:** T12
 - **Contexto:** A demanda exige um README com instruções para rodar o projeto. O README atual é o padrão do Angular CLI, em inglês, e cita e2e inexistente.
@@ -701,11 +701,21 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   1. Reescrever o `README.md` em português com: descrição do projeto (Golden Raspberry Awards, categoria Pior Filme); funcionalidades (dashboard com os 4 painéis; lista com paginação e filtros); pré-requisitos (Node 22 e npm 10, versões do `package.json`); instalação (`npm install`); execução (`npm start` → `http://localhost:4200`); testes (`npm test`, `npm run test:watch`, `npm run test:coverage` e limite de cobertura); build (`npm run build` → `dist/`); API consumida (URL base, endpoints usados, link do Swagger) e como trocar a URL base (`API_BASE_URL`; proxy, se tiver sido adotado na T3); estrutura de pastas resumida; tecnologias e decisões principais.
   2. Remover as seções genéricas do CLI que não se aplicam (scaffolding, e2e).
 - **Critérios de aceite:**
-  - [ ] Seguindo só o README, um desenvolvedor instala, roda, testa e gera o build.
-  - [ ] Comandos citados existem em `package.json`.
-  - [ ] Sem menção a e2e ou Vitest.
+  - [x] Seguindo só o README, um desenvolvedor instala, roda, testa e gera o build.
+  - [x] Comandos citados existem em `package.json`.
+  - [x] Sem menção a e2e ou Vitest.
 - **Como validar:** ler o README e executar os comandos em sequência num clone limpo (`npm ci`, `npm test`, `npm start`, `npm run build`).
-- **Notas de execução:** _(preenchido pelo executor)_
+- **Notas de execução:**
+  - Executado em 2026-12-06 (log 024).
+  - `README.md` reescrito em português, seguindo também os pedidos do humano para esta tarefa: instruções de todos os scripts do `package.json`, e seções sobre as pastas `logs/` e `planos/`.
+  - Seções: descrição e funcionalidades; pré-requisitos; instalação (`npm install` / `npm ci`); tabela com os 8 scripts e detalhes de execução, testes, cobertura, build e formatação; API consumida (URL base, 5 endpoints, link do Swagger); troca da URL; estrutura de pastas; tecnologias e decisões; pastas `planos/` e `logs/`.
+  - **Diferenças em relação ao texto da tarefa:**
+    - Pré-requisito de Node: o Angular 22 exige `^22.22.3 || ^24.15.0 || >=26` (campo `engines` de `@angular/core` e `@angular/cli`), mais específico que "Node 22". O npm segue o `packageManager` (`npm@10.9.8`).
+    - Troca da URL base: o `API_BASE_URL` foi substituído por environments no log 013, então o README explica `environment.ts`/`environment.development.ts` e o `fileReplacements`. Não há proxy (a API libera CORS).
+    - O build sai em `dist/golden-raspberry-list/browser/` (conferido).
+  - Seções do CLI removidas (scaffolding, e2e, recursos adicionais); o README não menciona e2e nem Vitest.
+  - **Validação num clone limpo** (feito no scratchpad e apagado em seguida), seguindo só o README: `npm ci` (710 pacotes); `npm test` (174/174); `npm test -- lista-filmes` (46/46); `npm run test:coverage` (100%); `npm run build` (sem erros nem avisos); `npm run format:check` (ok); `npm start` (servidor respondeu 200 com o `<app-root>` e o título "Golden Raspberry Awards", e foi desligado em seguida).
+  - Links do Swagger conferidos: `https://challenge.outsera.tech/swagger-ui/index.html` e `/v3/api-docs` respondem 200.
 
 ### T14 — Conferência final contra os Anexos 1 e 2 e os requisitos
 - **Status:** 🔴 Pendente
