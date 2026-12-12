@@ -1,7 +1,7 @@
 # Plano: Serviço compartilhado de validação de ano (vencedores-por-ano e filtro-ano)
 
 > **Criado em:** 2026-12-12 · **Origem:** prompt (ajustes em `app-vencedores-por-ano` e `app-filtro-ano`)
-> **Status geral:** 1/3 concluídas
+> **Status geral:** 2/3 concluídas
 
 ## Objetivo
 Centralizar as regras de validação do campo "ano" em um serviço global em `shared/`, com mensagens específicas para menos e para mais de 4 dígitos, e aplicá-lo nos componentes `VencedoresPorAnoComponent` e `FiltroAnoComponent`. A mensagem de validação passa a aparecer só depois de uma ação do usuário (sair do campo, Enter ou submit) e some quando ele digita de novo.
@@ -54,8 +54,8 @@ Centralizar as regras de validação do campo "ano" em um serviço global em `sh
 | #  | Tarefa                                              | Responsável       | Status              |
 |----|-----------------------------------------------------|-------------------|---------------------|
 | T1 | Criar `ValidacaoAnoService` e token `ANO_ATUAL`     | angular-frontend  | 🟢 Concluído        |
-| T2 | Aplicar o serviço no `VencedoresPorAnoComponent`    | angular-frontend  | 🟡 Em desenvolvimento |
-| T3 | Aplicar o serviço no `FiltroAnoComponent`           | angular-frontend  | 🔴 Pendente         |
+| T2 | Aplicar o serviço no `VencedoresPorAnoComponent`    | angular-frontend  | 🟢 Concluído        |
+| T3 | Aplicar o serviço no `FiltroAnoComponent`           | angular-frontend  | 🟡 Em desenvolvimento |
 
 Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
 
@@ -106,7 +106,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Desvio: o projeto não tem `ng lint` configurado (não há target `lint` no `angular.json`), por isso o lint não foi executado.
 
 ### T2 — Aplicar o serviço no `VencedoresPorAnoComponent`
-- **Status:** 🟡 Em desenvolvimento
+- **Status:** 🟢 Concluído
 - **Responsável:** angular-frontend
 - **Depende de:** T1
 - **Contexto:** o painel "List movie winners by year" (`app-vencedores-por-ano`) hoje valida com `min`/`max` (1900–2100, mensagem do getter `mensagemIntervalo`) e com um `validate` de inteiro, e exibe a mensagem quando o campo está `touched()`. As regras passam a vir de `ValidacaoAnoService`, e a mensagem só aparece por blur (com valor), Enter ou submit, sumindo a cada nova digitação.
@@ -179,7 +179,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Fora do escopo (não feito): o projeto não tem `ng lint` configurado.
 
 ### T3 — Aplicar o serviço no `FiltroAnoComponent`
-- **Status:** 🔴 Pendente
+- **Status:** 🟡 Em desenvolvimento
 - **Responsável:** angular-frontend
 - **Depende de:** T1
 - **Contexto:** o campo "Filter by year" (`app-filtro-ano`, no cabeçalho da coluna Year em `lista-filmes.component.html`) valida com `isAnoValido` (inteiro, 1000–9999) e mostra a mensagem `Enter a 4-digit year.` assim que o valor fica inválido. A regra passa a vir de `ValidacaoAnoService`, e a mensagem só aparece por blur ou Enter (com valor), sumindo a cada nova digitação. **A emissão de `anoAlteradoEmitter` não muda**: continua com debounce de 400 ms e só com valor válido. Campo vazio continua válido e emite `undefined`.
@@ -211,11 +211,11 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   7. Em `src/app/acessibilidade.spec.ts`, no cenário "/lista com erro de validação no filtro por ano", depois de `digitar('app-filtro-ano input', '19')`, disparar `blur` no input (`dispatchEvent(new Event('blur'))` + `fixture.whenStable()`) antes de verificar `.filtro-ano__erro-validacao` e as violações AXE.
   8. Rodar `lista-filmes.component.spec.ts`. Os anos usados nos filtros devem continuar válidos na faixa 1000–ano atual; se algum teste usar um ano posterior ao atual, ajustar o valor.
 - **Critérios de aceite:**
-  - [ ] `isAnoValido` e a mensagem `Enter a 4-digit year.` não existem mais. As regras vêm de `ValidacaoAnoService`.
-  - [ ] A mensagem aparece só com blur ou Enter, com o campo preenchido, e some ao digitar.
-  - [ ] A emissão do filtro continua igual: 400 ms após a digitação, só com valor válido, e `undefined` ao limpar um filtro aplicado.
-  - [ ] `aria-invalid` e `aria-describedby` só existem enquanto a mensagem está visível.
-  - [ ] `npm test` passa (incluindo `acessibilidade.spec.ts` e `lista-filmes.component.spec.ts`).
+  - [x] `isAnoValido` e a mensagem `Enter a 4-digit year.` não existem mais. As regras vêm de `ValidacaoAnoService`.
+  - [x] A mensagem aparece só com blur ou Enter, com o campo preenchido, e some ao digitar.
+  - [x] A emissão do filtro continua igual: 400 ms após a digitação, só com valor válido, e `undefined` ao limpar um filtro aplicado.
+  - [x] `aria-invalid` e `aria-describedby` só existem enquanto a mensagem está visível.
+  - [x] `npm test` passa (incluindo `acessibilidade.spec.ts` e `lista-filmes.component.spec.ts`).
 - **Como validar:**
   - `npm test`.
   - `npm start`, abrir "List" e testar o campo "Filter by year":
@@ -225,7 +225,23 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
     4. Digitar `19900` e pressionar Enter: aparece "at most 4 digits".
     5. Digitar `2030` e clicar fora: aparece a mensagem de faixa com o ano atual.
     6. Limpar o campo: a lista volta sem filtro e nenhuma mensagem aparece.
-- **Notas de execução:** _(preenchido pelo executor: o que foi feito, arquivos alterados, desvios do plano)_
+- **Notas de execução:**
+  - `filtro-ano.component.ts`:
+    - o `validate` agora delega para `this.validacaoAnoService.validar(value())`;
+    - removidos `isAnoValido` e a mensagem `Enter a 4-digit year.`, e o JSDoc do formulário foi atualizado;
+    - novo sinal privado `isValidacaoVisivel` e dois métodos públicos: `exibirValidacaoSePreenchido` (blur e Enter) e `ocultarValidacao` (input);
+    - `mensagemValidacao` depende de `isValidacaoVisivel`, e o comentário foi atualizado;
+    - o pipe de `anoAlteradoEmitter` não mudou.
+  - `filtro-ano.component.html`: `(blur)`, `(keydown.enter)` e `(input)` no `<input>`. O ARIA continua ligado a `mensagemValidacao()`.
+  - Spec:
+    - `ANO_ATUAL` fixado em 2026;
+    - o `it.each` antigo (mensagem na hora) virou: `199`, `19900`, `2030` e `1990.5` não emitem;
+    - novos testes: sem mensagem durante a digitação; blur com `199`, `2030` e `1990.5` (mensagem + ARIA); Enter com `19900`; campo vazio com blur e com Enter não exibe nada; redigitação oculta a mensagem e remove o ARIA; blur depois de redigitar exibe de novo;
+    - os testes de emissão existentes foram mantidos sem alteração.
+  - `acessibilidade.spec.ts`: nenhuma alteração. O helper `digitar` já dispara `blur` depois do `input` (desde a T2), então o cenário do filtro com `19` já cobre o passo 7.
+  - `lista-filmes.component.spec.ts`: nenhuma alteração. Os filtros usam `1990`, que continua válido.
+  - Validação: `npm test` (24 suítes, 202 testes), `tsc --noEmit -p tsconfig.spec.json` e `ng build` sem erros, `prettier --check` ok, `grep` sem resíduos de `isAnoValido`/`4-digit year`.
+  - Fora do escopo (não feito): o projeto não tem `ng lint` configurado.
 
 ---
 
