@@ -64,3 +64,4 @@ referenciar um log apenas pelo número (ex.: "ver log 001").
 | 025 | 2026-12-06 | T14: conclusão do plano                        | ✅     | [025](./2026-12-06_025_t14-conclusao-plano.md)         |
 | 026 | 2026-12-12 | Plano: serviço compartilhado de validação de ano | ✅     | [026](./2026-12-12_026_plano-servico-validacao-ano.md) |
 | 027 | 2026-12-12 | T1: ValidacaoAnoService e token ANO_ATUAL | ✅     | [027](./2026-12-12_027_t1-servico-validacao-ano.md) |
+| 028 | 2026-12-12 | T2: validação de ano no vencedores-por-ano | ✅     | [028](./2026-12-12_028_t2-vencedores-por-ano-validacao.md) |

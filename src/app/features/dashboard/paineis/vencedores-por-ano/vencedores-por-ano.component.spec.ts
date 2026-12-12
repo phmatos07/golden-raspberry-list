@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { environment } from '../../../../../environments/environment';
 import { Filme } from '../../../../model/filme';
 import { MENSAGEM_ERRO_PADRAO } from '../../../../shared/components/estado-requisicao/estado-requisicao.const';
+import { ANO_ATUAL } from '../../../../shared/services/validacao-ano/ano-atual.token';
 import { VencedoresPorAnoComponent } from './vencedores-por-ano.component';
 
 const URL_VENCEDORES = `${environment.apiBaseUrl}/movies/winnersByYear`;
@@ -43,6 +44,25 @@ describe(`${VencedoresPorAnoComponent.name}`, () => {
     campo().dispatchEvent(new Event('input'));
   };
 
+  const sairDoCampo = async (): Promise<void> => {
+    campo().dispatchEvent(new Event('blur'));
+    await fixture.whenStable();
+  };
+
+  const esperarValidacaoVisivel = (mensagem: string): void => {
+    const erro = erroValidacao();
+
+    expect(erro?.textContent?.trim()).toBe(mensagem);
+    expect(campo().getAttribute('aria-describedby')).toBe(erro?.id);
+    expect(campo().getAttribute('aria-invalid')).toBe('true');
+  };
+
+  const esperarSemValidacao = (): void => {
+    expect(erroValidacao()).toBeNull();
+    expect(campo().hasAttribute('aria-describedby')).toBe(false);
+    expect(campo().hasAttribute('aria-invalid')).toBe(false);
+  };
+
   /** Pressionar Enter num campo de formulário com botão submit dispara o evento `submit`. */
   const enviar = async (): Promise<void> => {
     formulario().dispatchEvent(new Event('submit', { cancelable: true }));
@@ -60,7 +80,11 @@ describe(`${VencedoresPorAnoComponent.name}`, () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [VencedoresPorAnoComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ANO_ATUAL, useValue: 2026 },
+      ],
     }).compileComponents();
 
     httpTesting = TestBed.inject(HttpTestingController);
@@ -119,31 +143,59 @@ describe(`${VencedoresPorAnoComponent.name}`, () => {
 
   it.each([
     ['vazio', '', 'Enter a year to search.'],
-    ['abaixo do mínimo', '1800', 'Enter a year between 1900 and 2100.'],
-    ['acima do máximo', '2200', 'Enter a year between 1900 and 2100.'],
+    ['com menos de 4 dígitos', '999', 'The year must have at least 4 digits.'],
+    ['com mais de 4 dígitos', '19900', 'The year must have at most 4 digits.'],
+    ['acima do ano atual', '2200', 'Enter a year between 1000 and 2026.'],
     ['não inteiro', '1990.5', 'Enter a whole year, without decimals.'],
-  ])('Ano %s: não deve buscar e deve exibir a validação', async (_caso, valor, mensagem) => {
-    digitar(valor);
-    await enviar();
+  ])(
+    'Ano %s no submit: não deve buscar e deve exibir a validação',
+    async (_caso, valor, mensagem) => {
+      digitar(valor);
+      await enviar();
+      await fixture.whenStable();
+
+      esperarValidacaoVisivel(mensagem);
+      httpTesting.expectNone(() => true);
+    },
+  );
+
+  it('Não deve exibir a validação enquanto o usuário digita', async () => {
+    digitar('999');
     await fixture.whenStable();
 
-    const erro = erroValidacao();
+    esperarSemValidacao();
+  });
 
-    expect(erro?.textContent?.trim()).toBe(mensagem);
-    expect(campo().getAttribute('aria-describedby')).toBe(erro?.id);
-    expect(campo().getAttribute('aria-invalid')).toBe('true');
+  it('Deve exibir a validação ao sair do campo preenchido, sem buscar', async () => {
+    digitar('999');
+    await sairDoCampo();
+
+    esperarValidacaoVisivel('The year must have at least 4 digits.');
     httpTesting.expectNone(() => true);
   });
 
-  it('Deve remover a validação quando o ano ficar válido', async () => {
-    digitar('1800');
-    await enviar();
-    digitar('1990');
+  it('Não deve exibir a validação ao sair do campo vazio', async () => {
+    await sairDoCampo();
+
+    esperarSemValidacao();
+  });
+
+  it('Nova digitação deve limpar a validação exibida, mesmo com valor ainda inválido', async () => {
+    digitar('999');
+    await sairDoCampo();
+    digitar('99');
     await fixture.whenStable();
 
-    expect(erroValidacao()).toBeNull();
-    expect(campo().hasAttribute('aria-describedby')).toBe(false);
-    expect(campo().hasAttribute('aria-invalid')).toBe(false);
+    esperarSemValidacao();
+  });
+
+  it('Ano entre 1000 e 1899 deve ser válido e buscar', async () => {
+    digitar('1950');
+    await enviar();
+
+    esperarSemValidacao();
+    buscarUrl(1950).flush([]);
+    await fixture.whenStable();
   });
 
   it('Deve exibir "No winners found for <ano>" quando a busca não tiver resultados', async () => {

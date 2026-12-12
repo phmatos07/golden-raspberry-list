@@ -1,7 +1,7 @@
 # Plano: Serviço compartilhado de validação de ano (vencedores-por-ano e filtro-ano)
 
 > **Criado em:** 2026-12-12 · **Origem:** prompt (ajustes em `app-vencedores-por-ano` e `app-filtro-ano`)
-> **Status geral:** 0/3 concluídas
+> **Status geral:** 1/3 concluídas
 
 ## Objetivo
 Centralizar as regras de validação do campo "ano" em um serviço global em `shared/`, com mensagens específicas para menos e para mais de 4 dígitos, e aplicá-lo nos componentes `VencedoresPorAnoComponent` e `FiltroAnoComponent`. A mensagem de validação passa a aparecer só depois de uma ação do usuário (sair do campo, Enter ou submit) e some quando ele digita de novo.
@@ -53,8 +53,8 @@ Centralizar as regras de validação do campo "ano" em um serviço global em `sh
 
 | #  | Tarefa                                              | Responsável       | Status              |
 |----|-----------------------------------------------------|-------------------|---------------------|
-| T1 | Criar `ValidacaoAnoService` e token `ANO_ATUAL`     | angular-frontend  | 🟡 Em desenvolvimento |
-| T2 | Aplicar o serviço no `VencedoresPorAnoComponent`    | angular-frontend  | 🔴 Pendente         |
+| T1 | Criar `ValidacaoAnoService` e token `ANO_ATUAL`     | angular-frontend  | 🟢 Concluído        |
+| T2 | Aplicar o serviço no `VencedoresPorAnoComponent`    | angular-frontend  | 🟡 Em desenvolvimento |
 | T3 | Aplicar o serviço no `FiltroAnoComponent`           | angular-frontend  | 🔴 Pendente         |
 
 Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
@@ -64,7 +64,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
 ## Tarefas
 
 ### T1 — Criar `ValidacaoAnoService` e token `ANO_ATUAL`
-- **Status:** 🟡 Em desenvolvimento
+- **Status:** 🟢 Concluído
 - **Responsável:** angular-frontend
 - **Depende de:** —
 - **Contexto:** hoje cada componente tem a própria regra de ano (vencedores: `min`/`max` 1900–2100 + inteiro; filtro: `isAnoValido` 1000–9999). Esta tarefa cria a fonte única dessas regras em `shared/`, sem mexer nos componentes ainda.
@@ -106,7 +106,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Desvio: o projeto não tem `ng lint` configurado (não há target `lint` no `angular.json`), por isso o lint não foi executado.
 
 ### T2 — Aplicar o serviço no `VencedoresPorAnoComponent`
-- **Status:** 🔴 Pendente
+- **Status:** 🟡 Em desenvolvimento
 - **Responsável:** angular-frontend
 - **Depende de:** T1
 - **Contexto:** o painel "List movie winners by year" (`app-vencedores-por-ano`) hoje valida com `min`/`max` (1900–2100, mensagem do getter `mensagemIntervalo`) e com um `validate` de inteiro, e exibe a mensagem quando o campo está `touched()`. As regras passam a vir de `ValidacaoAnoService`, e a mensagem só aparece por blur (com valor), Enter ou submit, sumindo a cada nova digitação.
@@ -143,12 +143,12 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
      - manter os demais testes (busca, vazio, erro HTTP, nova busca) passando.
   7. Em `src/app/acessibilidade.spec.ts`, no cenário do vencedores, trocar `'1800'` por `'999'`. O teste deve continuar verificando que `.vencedores-por-ano__erro-validacao` aparece e que não há violações AXE.
 - **Critérios de aceite:**
-  - [ ] Não existem mais `mensagemIntervalo`, `min`/`max` nem a validação de inteiro local no componente. As regras vêm de `ValidacaoAnoService`.
-  - [ ] A mensagem aparece só com blur (campo preenchido), Enter ou clique no botão de busca, e some ao digitar.
-  - [ ] Enter ou botão com o campo vazio exibe `Enter a year to search.` e não busca.
-  - [ ] Com valor inválido, nenhuma requisição é feita. Com valor válido (ex.: `1990`, `1950`), a busca funciona como antes.
-  - [ ] `aria-invalid` e `aria-describedby` só existem enquanto a mensagem está visível.
-  - [ ] `npm test` passa (incluindo `acessibilidade.spec.ts`).
+  - [x] Não existem mais `mensagemIntervalo`, `min`/`max` nem a validação de inteiro local no componente. As regras vêm de `ValidacaoAnoService`.
+  - [x] A mensagem aparece só com blur (campo preenchido), Enter ou clique no botão de busca, e some ao digitar.
+  - [x] Enter ou botão com o campo vazio exibe `Enter a year to search.` e não busca.
+  - [x] Com valor inválido, nenhuma requisição é feita. Com valor válido (ex.: `1990`, `1950`), a busca funciona como antes.
+  - [x] `aria-invalid` e `aria-describedby` só existem enquanto a mensagem está visível.
+  - [x] `npm test` passa (incluindo `acessibilidade.spec.ts`).
 - **Como validar:**
   - `npm test`.
   - `npm start`, abrir o Dashboard e testar no painel "List movie winners by year":
@@ -160,7 +160,23 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
     6. Limpar o campo e clicar fora: nada aparece.
     7. Com o campo vazio, clicar no botão: aparece "Enter a year to search.".
     8. Digitar `1990` e pressionar Enter: a tabela é carregada.
-- **Notas de execução:** _(preenchido pelo executor: o que foi feito, arquivos alterados, desvios do plano)_
+- **Notas de execução:**
+  - `vencedores-por-ano.component.ts`:
+    - o schema agora tem só `required` + `validate(caminho.ano, ({ value }) => this.validacaoAnoService.validar(value()))`;
+    - removidos `min`, `max`, o `validate` de inteiro, o getter `mensagemIntervalo` e os imports das constantes;
+    - novo sinal privado `isValidacaoVisivel` e três métodos públicos: `exibirValidacao` (submit), `exibirValidacaoSePreenchido` (blur) e `ocultarValidacao` (input);
+    - `mensagemValidacao` depende de `isValidacaoVisivel`, e não mais de `touched()`.
+  - `vencedores-por-ano.component.html`: `(submit)="exibirValidacao()"` no `<form>`, e `(blur)` e `(input)` no `<input>`. O ARIA continua ligado a `mensagemValidacao()`.
+  - `vencedores-por-ano.const.ts` removido. O `grep` não encontrou outro uso de `ANO_MINIMO_BUSCA`/`ANO_MAXIMO_BUSCA`.
+  - Spec:
+    - `ANO_ATUAL` fixado em 2026;
+    - o `it.each` de submit tem 5 casos (vazio, `999`, `19900`, `2200`, `1990.5`);
+    - novos testes: sem mensagem durante a digitação, blur com valor, blur vazio, redigitação limpa a mensagem e `1950` válido busca;
+    - o antigo "remover a validação quando o ano ficar válido" foi substituído pelo teste de redigitação.
+  - `acessibilidade.spec.ts`: `1800` trocado por `999`.
+  - Validação: `npm test` (24 suítes, 192 testes), `tsc --noEmit -p tsconfig.spec.json` e `ng build` sem erros, `prettier --check` ok.
+  - Desvio: não há teste unitário específico de Enter no campo. No navegador, o Enter dispara o `submit` nativo do `<form>`, que o jsdom não simula. Os testes de submit cobrem esse caminho.
+  - Fora do escopo (não feito): o projeto não tem `ng lint` configurado.
 
 ### T3 — Aplicar o serviço no `FiltroAnoComponent`
 - **Status:** 🔴 Pendente
