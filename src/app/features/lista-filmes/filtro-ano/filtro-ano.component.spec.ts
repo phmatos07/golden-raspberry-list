@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ANO_ATUAL } from '../../../shared/services/validacao-ano/ano-atual.token';
 import { FiltroAnoComponent } from './filtro-ano.component';
 
 describe(`${FiltroAnoComponent.name}`, () => {
@@ -17,6 +18,30 @@ describe(`${FiltroAnoComponent.name}`, () => {
     TestBed.tick();
   };
 
+  const sairDoCampo = (): void => {
+    campo().dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+  };
+
+  const pressionarEnter = (): void => {
+    campo().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+  };
+
+  const esperarValidacaoAcessivel = (mensagem: string): void => {
+    const erro = erroValidacao();
+
+    expect(erro?.textContent?.trim()).toBe(mensagem);
+    expect(campo().getAttribute('aria-describedby')).toBe(erro?.id);
+    expect(campo().getAttribute('aria-invalid')).toBe('true');
+  };
+
+  const esperarSemValidacao = (): void => {
+    expect(erroValidacao()).toBeNull();
+    expect(campo().hasAttribute('aria-invalid')).toBe(false);
+    expect(campo().hasAttribute('aria-describedby')).toBe(false);
+  };
+
   const aguardarDebounce = (ms = 400): void => {
     jest.advanceTimersByTime(ms);
     TestBed.tick();
@@ -27,6 +52,7 @@ describe(`${FiltroAnoComponent.name}`, () => {
 
     await TestBed.configureTestingModule({
       imports: [FiltroAnoComponent],
+      providers: [{ provide: ANO_ATUAL, useValue: 2026 }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FiltroAnoComponent);
@@ -77,20 +103,64 @@ describe(`${FiltroAnoComponent.name}`, () => {
     expect(emissoes).toEqual([1990]);
   });
 
-  it.each([
-    ['com menos de 4 dígitos', '199'],
-    ['com mais de 4 dígitos', '19900'],
-    ['não inteiro', '1990.5'],
-  ])('Ano %s não deve emitir e deve exibir validação acessível', (_caso, valor) => {
+  it.each(['199', '19900', '2030', '1990.5'])('Ano inválido %s não deve emitir', (valor) => {
     digitar(valor);
     aguardarDebounce();
 
-    const erro = erroValidacao();
-
     expect(emissoes).toEqual([]);
-    expect(erro?.textContent?.trim()).toBe('Enter a 4-digit year.');
-    expect(campo().getAttribute('aria-describedby')).toBe(erro?.id);
-    expect(campo().getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('Não deve exibir validação enquanto o usuário digita', () => {
+    digitar('199');
+    aguardarDebounce();
+    fixture.detectChanges();
+
+    esperarSemValidacao();
+  });
+
+  it.each([
+    ['com menos de 4 dígitos', '199', 'The year must have at least 4 digits.'],
+    ['fora do intervalo', '2030', 'Enter a year between 1000 and 2026.'],
+    ['não inteiro', '1990.5', 'Enter a whole year, without decimals.'],
+  ])('Ano %s deve exibir validação acessível ao sair do campo', (_caso, valor, mensagem) => {
+    digitar(valor);
+    sairDoCampo();
+
+    esperarValidacaoAcessivel(mensagem);
+  });
+
+  it('Ano com mais de 4 dígitos deve exibir validação acessível ao pressionar Enter', () => {
+    digitar('19900');
+    pressionarEnter();
+
+    esperarValidacaoAcessivel('The year must have at most 4 digits.');
+  });
+
+  it.each([
+    ['sair do campo', sairDoCampo],
+    ['pressionar Enter', pressionarEnter],
+  ])('Campo vazio não deve exibir validação ao %s', (_acao, acao) => {
+    acao();
+
+    esperarSemValidacao();
+  });
+
+  it('Nova digitação deve ocultar a validação exibida', () => {
+    digitar('199');
+    sairDoCampo();
+    digitar('19');
+    fixture.detectChanges();
+
+    esperarSemValidacao();
+  });
+
+  it(`Método ${FiltroAnoComponent.prototype.exibirValidacaoSePreenchido.name} deve exibir a validação de novo após redigitar`, () => {
+    digitar('199');
+    sairDoCampo();
+    digitar('19');
+    sairDoCampo();
+
+    esperarValidacaoAcessivel('The year must have at least 4 digits.');
   });
 
   it('Deve emitir undefined ao limpar o campo depois de um filtro aplicado', () => {

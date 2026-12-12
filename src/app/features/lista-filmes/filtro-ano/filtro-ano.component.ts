@@ -1,7 +1,8 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { outputFromObservable, toObservable } from '@angular/core/rxjs-interop';
 import { FormField, form, validate } from '@angular/forms/signals';
 import { debounceTime, distinctUntilChanged, filter, map, skip, startWith } from 'rxjs';
+import { ValidacaoAnoService } from '../../../shared/services/validacao-ano/validacao-ano.service';
 import { DEBOUNCE_FILTRO_ANO_MS } from './debounce-filtro-ano.const';
 
 let proximoId = 0;
@@ -15,18 +16,18 @@ let proximoId = 0;
   host: { class: 'filtro-ano' },
 })
 export class FiltroAnoComponent {
-  /** Campo vazio é válido (limpa o filtro); preenchido, precisa ser um ano inteiro de 4 dígitos. */
+  /** Campo vazio é válido (limpa o filtro); preenchido, segue as regras de `ValidacaoAnoService`. */
   readonly formularioFiltro = form(signal<{ ano: number | null }>({ ano: null }), (caminho) => {
-    validate(caminho.ano, ({ value }) => {
-      const ano = value();
-      return ano === null || this.isAnoValido(ano)
-        ? undefined
-        : { kind: 'anoQuatroDigitos', message: 'Enter a 4-digit year.' };
-    });
+    validate(caminho.ano, ({ value }) => this.validacaoAnoService.validar(value()));
   });
 
-  /** Mensagem exibida assim que o valor digitado fica inválido (o filtro age sem botão de envio). */
-  mensagemValidacao = computed(() => this.formularioFiltro.ano().errors()[0]?.message ?? null);
+  /**
+   * Primeira mensagem de validação, exibida só após blur ou Enter. A emissão do filtro não depende
+   * dela: um valor inválido nunca filtra, mesmo com a mensagem oculta durante a digitação.
+   */
+  mensagemValidacao = computed(() =>
+    this.isValidacaoVisivel() ? (this.formularioFiltro.ano().errors()[0]?.message ?? null) : null,
+  );
 
   readonly idErroValidacao = `filtro-ano-erro-${proximoId++}`;
 
@@ -46,7 +47,18 @@ export class FiltroAnoComponent {
     ),
   );
 
-  private isAnoValido(ano: number): boolean {
-    return Number.isInteger(ano) && ano >= 1000 && ano <= 9999;
+  private readonly isValidacaoVisivel = signal(false);
+  private readonly validacaoAnoService = inject(ValidacaoAnoService);
+
+  /** Blur ou Enter: só valida o que o usuário digitou; campo vazio é um filtro limpo, não um erro. */
+  exibirValidacaoSePreenchido(): void {
+    if (this.formularioFiltro.ano().value() !== null) {
+      this.isValidacaoVisivel.set(true);
+    }
+  }
+
+  /** Nova digitação esconde a mensagem anterior, para não confundir o usuário. */
+  ocultarValidacao(): void {
+    this.isValidacaoVisivel.set(false);
   }
 }

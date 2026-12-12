@@ -1,5 +1,9 @@
 <app-painel titulo="List movie winners by year">
-  <form class="vencedores-por-ano__formulario" [formRoot]="formularioBusca">
+  <form
+    class="vencedores-por-ano__formulario"
+    [formRoot]="formularioBusca"
+    (submit)="exibirValidacao()"
+  >
     <div class="vencedores-por-ano__busca">
       <label class="sr-only" [for]="idCampo">Search by year</label>
       <input
@@ -10,6 +14,8 @@
         [formField]="formularioBusca.ano"
         [attr.aria-invalid]="mensagemValidacao() ? true : null"
         [attr.aria-describedby]="mensagemValidacao() ? idErroValidacao : null"
+        (blur)="exibirValidacaoSePreenchido()"
+        (input)="ocultarValidacao()"
       />
       <button class="botao botao--icone" type="submit" aria-label="Search">
         <svg

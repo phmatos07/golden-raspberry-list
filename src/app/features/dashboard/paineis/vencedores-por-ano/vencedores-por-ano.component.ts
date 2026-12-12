@@ -1,9 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormField, FormRoot, form, max, min, required, validate } from '@angular/forms/signals';
+import { FormField, FormRoot, form, required, validate } from '@angular/forms/signals';
 import { EstadoRequisicaoComponent } from '../../../../shared/components/estado-requisicao/estado-requisicao.component';
 import { PainelComponent } from '../../../../shared/components/painel/painel.component';
+import { ValidacaoAnoService } from '../../../../shared/services/validacao-ano/validacao-ano.service';
 import { BuscaAno } from './busca-ano';
-import { ANO_MAXIMO_BUSCA, ANO_MINIMO_BUSCA } from './vencedores-por-ano.const';
 import { VencedoresPorAnoService } from './vencedores-por-ano.service';
 
 let proximoId = 0;
@@ -22,14 +22,7 @@ export class VencedoresPorAnoComponent {
     signal<BuscaAno>({ ano: null }),
     (caminho) => {
       required(caminho.ano, { message: 'Enter a year to search.' });
-      min(caminho.ano, ANO_MINIMO_BUSCA, { message: this.mensagemIntervalo });
-      max(caminho.ano, ANO_MAXIMO_BUSCA, { message: this.mensagemIntervalo });
-      validate(caminho.ano, ({ value }) => {
-        const ano = value();
-        return ano !== null && !Number.isInteger(ano)
-          ? { kind: 'anoInteiro', message: 'Enter a whole year, without decimals.' }
-          : undefined;
-      });
+      validate(caminho.ano, ({ value }) => this.validacaoAnoService.validar(value()));
     },
     {
       submission: {
@@ -46,11 +39,13 @@ export class VencedoresPorAnoComponent {
   readonly anoBuscado = inject(VencedoresPorAnoService).anoBuscado;
   readonly vencedores = inject(VencedoresPorAnoService).vencedores;
 
-  /** Primeira mensagem de validação, exibida só depois que o usuário interagiu ou tentou buscar. */
-  mensagemValidacao = computed(() => {
-    const campoAno = this.formularioBusca.ano();
-    return campoAno.touched() ? (campoAno.errors()[0]?.message ?? null) : null;
-  });
+  /**
+   * Primeira mensagem de validação, exibida só após blur, Enter ou submit. Não usa `touched()`
+   * porque o campo continua tocado enquanto o usuário redigita, e a mensagem precisa sumir.
+   */
+  mensagemValidacao = computed(() =>
+    this.isValidacaoVisivel() ? (this.formularioBusca.ano().errors()[0]?.message ?? null) : null,
+  );
 
   /** `value()` lança erro quando o resource está em erro; por isso a checagem de `hasValue()`. */
   linhas = computed(() => (this.vencedores.hasValue() ? this.vencedores.value() : []));
@@ -59,9 +54,24 @@ export class VencedoresPorAnoComponent {
 
   mensagemVazio = computed(() => `No winners found for ${this.anoBuscado()}`);
 
+  private readonly isValidacaoVisivel = signal(false);
+  private readonly validacaoAnoService = inject(ValidacaoAnoService);
   private readonly vencedoresPorAnoService = inject(VencedoresPorAnoService);
 
-  private get mensagemIntervalo(): string {
-    return `Enter a year between ${ANO_MINIMO_BUSCA} and ${ANO_MAXIMO_BUSCA}.`;
+  /** Submit (botão ou Enter): exibe inclusive o "obrigatório" do campo vazio. */
+  exibirValidacao(): void {
+    this.isValidacaoVisivel.set(true);
+  }
+
+  /** Blur: só valida o que o usuário digitou; sair do campo vazio não é erro. */
+  exibirValidacaoSePreenchido(): void {
+    if (this.formularioBusca.ano().value() !== null) {
+      this.isValidacaoVisivel.set(true);
+    }
+  }
+
+  /** Nova digitação esconde a mensagem anterior, para não confundir o usuário. */
+  ocultarValidacao(): void {
+    this.isValidacaoVisivel.set(false);
   }
 }

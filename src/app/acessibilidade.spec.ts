@@ -123,7 +123,7 @@ describe('Acessibilidade (AXE)', () => {
 
     expect(await violacoes()).toEqual([]);
 
-    await digitar('app-vencedores-por-ano input', '1800');
+    await digitar('app-vencedores-por-ano input', '999');
     (fixture.nativeElement as HTMLElement)
       .querySelector('app-vencedores-por-ano form')!
       .dispatchEvent(new Event('submit', { cancelable: true }));

@@ -6,6 +6,9 @@
   [formField]="formularioFiltro.ano"
   [attr.aria-invalid]="mensagemValidacao() ? true : null"
   [attr.aria-describedby]="mensagemValidacao() ? idErroValidacao : null"
+  (blur)="exibirValidacaoSePreenchido()"
+  (keydown.enter)="exibirValidacaoSePreenchido()"
+  (input)="ocultarValidacao()"
 />
 
 @if (mensagemValidacao(); as mensagem) {
