@@ -4,7 +4,7 @@
 | ------------ | ------------------------------------------------------------------ |
 | Data         | 2026-12-12                                                         |
 | Executor     | Claude Code (Claude Opus 5.5) seguindo o agente `angular-frontend` |
-| Status       | ✅ Concluído (aguardando validação humana da T3)                   |
+| Status       | ✅ Concluído (T3 validada pelo usuário)                   |
 | Relacionados | log 026 (plano), log 027 (T1), log 028 (T2)                        |
 
 ## Solicitação
@@ -59,5 +59,5 @@ O filtro por ano usa as regras do `ValidacaoAnoService`, e a mensagem aparece s�
 
 ## Pendências / observações
 
-- A T3 continua 🟡 até a validação humana (roteiro em "Como validar" no plano).
+- A T3 foi validada pelo usuário e marcada como 🟢. O plano está concluído (3/3).
 - O projeto não tem `ng lint` configurado.

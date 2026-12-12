@@ -1,7 +1,7 @@
 # Plano: Serviço compartilhado de validação de ano (vencedores-por-ano e filtro-ano)
 
 > **Criado em:** 2026-12-12 · **Origem:** prompt (ajustes em `app-vencedores-por-ano` e `app-filtro-ano`)
-> **Status geral:** 2/3 concluídas
+> **Status geral:** 3/3 concluídas
 
 ## Objetivo
 Centralizar as regras de validação do campo "ano" em um serviço global em `shared/`, com mensagens específicas para menos e para mais de 4 dígitos, e aplicá-lo nos componentes `VencedoresPorAnoComponent` e `FiltroAnoComponent`. A mensagem de validação passa a aparecer só depois de uma ação do usuário (sair do campo, Enter ou submit) e some quando ele digita de novo.
@@ -55,7 +55,7 @@ Centralizar as regras de validação do campo "ano" em um serviço global em `sh
 |----|-----------------------------------------------------|-------------------|---------------------|
 | T1 | Criar `ValidacaoAnoService` e token `ANO_ATUAL`     | angular-frontend  | 🟢 Concluído        |
 | T2 | Aplicar o serviço no `VencedoresPorAnoComponent`    | angular-frontend  | 🟢 Concluído        |
-| T3 | Aplicar o serviço no `FiltroAnoComponent`           | angular-frontend  | 🟡 Em desenvolvimento |
+| T3 | Aplicar o serviço no `FiltroAnoComponent`           | angular-frontend  | 🟢 Concluído        |
 
 Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
 
@@ -179,7 +179,7 @@ Legenda: 🔴 Pendente · 🟡 Em desenvolvimento · 🟢 Concluído
   - Fora do escopo (não feito): o projeto não tem `ng lint` configurado.
 
 ### T3 — Aplicar o serviço no `FiltroAnoComponent`
-- **Status:** 🟡 Em desenvolvimento
+- **Status:** 🟢 Concluído
 - **Responsável:** angular-frontend
 - **Depende de:** T1
 - **Contexto:** o campo "Filter by year" (`app-filtro-ano`, no cabeçalho da coluna Year em `lista-filmes.component.html`) valida com `isAnoValido` (inteiro, 1000–9999) e mostra a mensagem `Enter a 4-digit year.` assim que o valor fica inválido. A regra passa a vir de `ValidacaoAnoService`, e a mensagem só aparece por blur ou Enter (com valor), sumindo a cada nova digitação. **A emissão de `anoAlteradoEmitter` não muda**: continua com debounce de 400 ms e só com valor válido. Campo vazio continua válido e emite `undefined`.
